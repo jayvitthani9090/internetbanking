@@ -1,0 +1,366 @@
+Touch screen technology offers numerous advantages across various applications and industries:
+
+1. Intuitive Interaction: Touch screens provide a natural and intuitive interface, allowing users to interact directly with digital content by touching, tapping, swiping, or pinching gestures. This intuitive interaction eliminates the need for complex input devices such as keyboards or mice, making devices more user-friendly and accessible to a wide range of users.
+
+2. Enhanced User Experience: Touch screens enhance the user experience by enabling smooth and responsive interactions with devices and applications. Users can quickly navigate menus, scroll through content, and perform actions with minimal effort, resulting in a more enjoyable and efficient computing experience.
+
+3. Space Saving: Touch screens eliminate the need for physical keyboards or pointing devices, reducing the space required for input and interaction. This space-saving feature is particularly beneficial in compact devices such as smartphones, tablets, and kiosks, where minimizing size and weight is crucial.
+
+4. Multi-Touch Capability: Many touch screens support multi-touch functionality, allowing users to perform multiple simultaneous touch gestures such as zooming, rotating, and dragging. Multi-touch capabilities enable advanced interaction techniques and support complex gestures, enhancing the versatility and functionality of touch screen devices.
+
+5. Accessibility: Touch screens can improve accessibility for users with disabilities by providing alternative input methods that accommodate different needs and preferences. Features such as large on-screen buttons, customizable interfaces, and voice commands can facilitate access for individuals with mobility impairments, visual impairments, or other disabilities.
+
+6. Durability and Reliability: Modern touch screens are designed to withstand frequent use and harsh environments, offering durability and reliability in various settings. Ruggedized touch screens are resistant to scratches, water damage, and temperature fluctuations, making them suitable for industrial, automotive, and outdoor applications.
+
+7. Interactive Applications: Touch screens enable interactive applications and experiences across industries such as education, entertainment, retail, healthcare, and hospitality. Interactive kiosks, digital signage, gaming consoles, and educational displays leverage touch screen technology to engage users, deliver personalized content, and facilitate immersive experiences.
+
+8. Faster Data Entry: Touch screens enable rapid data entry and inputting of information, particularly for tasks such as typing on virtual keyboards or filling out forms. Touch screen keyboards can adapt to different languages and layouts, speeding up text input and enhancing productivity in various contexts.
+
+9. Flexibility and Customization: Touch screen interfaces offer flexibility and customization options, allowing developers and designers to create tailored user experiences for specific applications and environments. Customizable layouts, interactive elements, and dynamic content can be easily implemented to meet the unique requirements of different users and use cases.
+
+10. Integration with Other Technologies: Touch screens can be seamlessly integrated with other technologies such as haptic feedback, biometric sensors, and augmented reality (AR) to enhance functionality and user engagement. Integration with additional sensors and peripherals expands the capcabilities of touch screen devices and enables innovative features and applications.
+
+
+
+
+<?php
+session_start();
+include('conf/config.php');
+include('conf/checklogin.php');
+check_login();
+$client_id = $_SESSION['client_id'];
+//register new account
+if (isset($_POST['open_account'])) {
+    //Client open account
+    $acc_name = $_POST['acc_name'];
+    $account_number = $_POST['account_number'];
+    $acc_type = $_POST['acc_type'];
+    $acc_rates = $_POST['acc_rates'];
+    $acc_status = $_POST['acc_status'];
+    $acc_amount = $_POST['acc_amount'];
+    $client_id  = $_SESSION['client_id'];
+    $client_name = $_POST['client_name'];
+    $client_phone = $_POST['client_phone'];
+    $client_number = $_POST['client_number'];
+    $client_email  = $_POST['client_email'];
+    $client_adr  = $_POST['client_adr'];
+    $adhar_number = $_POST['adhar_number'];
+    $gallery_image = $_POST['gallery_image']
+
+    //Insert Captured information to a database table
+    $query = "INSERT INTO iB_bankAccounts (acc_name, account_number, acc_type, acc_rates, acc_status, acc_amount, client_id, client_name, client_phone, client_number, client_email, client_adr) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+    $stmt = $mysqli->prepare($query);
+
+
+// Prepare the query
+$stmt = $mysqli->prepare($query);
+
+// Check if preparation is successful
+if ($stmt === false) {
+    // Handle error
+    echo "Error preparing the statement: " . $mysqli->error;
+    exit;
+}
+
+// Bind parameters to the query (assuming all values are passed from a form)
+$stmt->bind_param('ssssssssssssss', 
+    $acc_name, $account_number, $acc_type, $acc_rates, $acc_status, $acc_amount,
+    $client_id, $client_name, $client_phone, $client_number, $client_email, 
+    $client_adr, $adhar_number, $gallery_image);
+
+// Now execute the statement
+if ($stmt->execute()) {
+    echo "Record inserted successfully!";
+} else {
+    echo "Error inserting record: " . $stmt->error;
+}
+
+// Close the statement
+$stmt->close();
+
+
+    // Bind parameters
+    $stmt->bind_param('ssssssssssss', $acc_name, $account_number, $acc_type, $acc_rates, $acc_status, $acc_amount, $client_id, $client_name, $client_phone, $client_number, $client_email, $client_adr,$adhar_number,$gallery_image);
+
+    // Execute query
+    $stmt->execute();
+
+    //declare a varible which will be passed to alert function
+    if ($stmt) {
+        $success = "iBank Account Opened";
+    } else {
+        $err = "Please Try Again Or Try Later";
+    }
+}
+
+?>
+<!DOCTYPE html>
+<html>
+<meta http-equiv="content-type" content="text/html;charset=utf-8" />
+<?php include("dist/_partials/head.php"); ?>
+
+<body class="hold-transition sidebar-mini layout-fixed layout-navbar-fixed">
+    <div class="wrapper">
+        <!-- Navbar -->
+        <?php include("dist/_partials/nav.php"); ?>
+        <!-- /.navbar -->
+
+        <!-- Main Sidebar Container -->
+        <?php include("dist/_partials/sidebar.php"); ?>
+
+        <!-- Content Wrapper. Contains page content -->
+        <?php
+        $client_id = $_SESSION['client_id'];
+        $ret = "SELECT * FROM  iB_clients WHERE client_id = ? ";
+        $stmt = $mysqli->prepare($ret);
+        $stmt->bind_param('i', $client_id);
+        $stmt->execute(); //ok
+        $res = $stmt->get_result();
+        $cnt = 1;
+        while ($row = $res->fetch_object()) {
+
+        ?>
+            <div class="content-wrapper">
+                <!-- Content Header (Page header) -->
+                <section class="content-header">
+                    <div class="container-fluid">
+                        <div class="row mb-2">
+                            <div class="col-sm-6">
+                                <h1>Open <?php echo $row->name; ?> iBanking Account</h1>
+                            </div>
+                            <div class="col-sm-6">
+                                <ol class="breadcrumb float-sm-right">
+                                    <li class="breadcrumb-item"><a href="pages_dashboard.php">Dashboard</a></li>
+                                    <li class="breadcrumb-item"><a href="pages_open_acc.php">iBanking Accounts</a></li>
+                                    <li class="breadcrumb-item"><a href="pages_open_acc.php">Open </a></li>
+                                    <li class="breadcrumb-item active"><?php echo $row->name; ?></li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div><!-- /.container-fluid -->
+                </section>
+
+                <!-- Main content -->
+                <section class="content">
+                    <div class="container-fluid">
+                        <div class="row">
+                            <!-- left column -->
+                            <div class="col-md-12">
+                                <!-- general form elements -->
+                                <div class="card card-purple">
+                                    <div class="card-header">
+                                        <h3 class="card-title">Fill All Fields</h3>
+                                    </div>
+                                    <!-- form start -->
+                                    <form method="post" enctype="multipart/form-data" role="form">
+                                        <div class="card-body">
+                                            <div class="row">
+                                                <div class=" col-md-6 form-group">
+                                                    <label for="exampleInputEmail1">Client Name</label>
+                                                    <input type="text" readonly name="client_name" value="<?php echo $row->name; ?>" required class="form-control" id="exampleInputEmail1">
+                                                </div>
+                                                <div class=" col-md-6 form-group">
+                                                    <label for="exampleInputPassword1">Client Number</label>
+                                                    <input type="text" readonly name="client_number" value="<?php echo $row->client_number; ?>" class="form-control" id="exampleInputPassword1">
+                                                </div>
+                                            </div>
+
+                                            <div class="row">
+                                                <div class=" col-md-12 form-group">
+                                                    <label for="exampleInputEmail1">Client Phone Number</label>
+                                                    <input type="text" readonly name="client_phone" value="<?php echo $row->phone; ?>" required class="form-control" id="exampleInputEmail1">
+                                                </div>
+                                               
+                                            </div>
+
+                                            <div class="row">
+                                                <div class=" col-md-6 form-group">
+                                                    <label for="exampleInputEmail1">Client Email</label>
+                                                    <input type="email" readonly name="client_email" value="<?php echo $row->email; ?>" required class="form-control" id="exampleInputEmail1">
+                                                </div>
+                                                <div class=" col-md-6 form-group">
+                                                    <label for="exampleInputEmail1">Client Address</label>
+                                                    <input type="text" name="client_adr" readonly value="<?php echo $row->address; ?>" required class="form-control" id="exampleInputEmail1">
+                                                </div>
+                                            </div>
+                                            <!-- ./End Personal Details -->
+
+                                            <!--Bank Account Details-->
+                                            <div class="row">
+                                                <div class=" col-md-6 form-group">
+                                                    <label for="exampleInputEmail1">iBank Account Type</label>
+                                                    <select class="form-control" onChange="getiBankAccs(this.value);" name="acc_type">
+                                                        <option>Select Any iBank Account types</option>
+                                                        <?php
+                                                        //fetch all iB_Acc_types
+                                                        $ret = "SELECT * FROM  iB_Acc_types ORDER BY RAND() ";
+                                                        $stmt = $mysqli->prepare($ret);
+                                                        $stmt->execute(); //ok
+                                                        $res = $stmt->get_result();
+                                                        $cnt = 1;
+                                                        while ($row = $res->fetch_object()) {
+
+                                                        ?>
+                                                            <option value="<?php echo $row->name; ?> "> <?php echo $row->name; ?> </option>
+                                                        <?php } ?>
+                                                    </select>
+
+                                                </div>
+                                                <div class=" col-md-6 form-group">
+                                                    <label for="exampleInputEmail1">Account Type Rates (%)</label>
+                                                    <input type="text" name="acc_rates" readonly required class="form-control" id="AccountRates">
+                                                </div>
+
+                                                <div class=" col-md-6 form-group" style="display:none">
+                                                    <label for="exampleInputEmail1">Account Status</label>
+                                                    <input type="text" name="acc_status" value="Active" readonly required class="form-control">
+                                                </div>
+
+                                                <div class=" col-md-6 form-group" style="display:none">
+                                                    <label for="exampleInputEmail1">Account Amount</label>
+                                                    <input type="text" name="acc_amount" value="0" readonly required class="form-control">
+                                                </div>
+
+                                            </div>
+                                            <div class="row">
+                                            <div class="col-md-6 form-group">
+                                           <label for="accountHolderName">Account Holder Name</label>
+                              <input type="text" name="acc_name" required class="form-control" id="accountHolderName" 
+        oninput="validateName()" placeholder="Enter Account Holder's Name">
+</div>
+
+
+<script type="text/javascript">
+    // Function to validate that only letters (no numbers) are entered
+    function validateName() {
+        var nameInput = document.getElementById("accountHolderName");
+        var nameValue = nameInput.value;
+
+        // Regular expression to allow only alphabets and spaces (no numbers or special characters)
+        var regex = /^[A-Za-z\s]+$/;
+
+        // Check if the input value matches the regular expression
+        if (!regex.test(nameValue)) {
+            nameInput.setCustomValidity("Only letters and spaces are allowed in the Account Holder's Name.");
+        } else {
+            nameInput.setCustomValidity(""); // Clear validation message if input is valid
+        }
+    }
+</script>
+
+
+                                                <div class=" col-md-6 form-group">
+                                                    <label for="exampleInputEmail1">Account Number</label>
+                                                    <?php
+                                                    //PHP function to generate random account number
+                                                    $length = 12;
+                                                    $_accnumber =  substr(str_shuffle('0123456789'), 1, $length);
+                                                    ?>
+                                                    <input type="text" readonly name="account_number" value="<?php echo $_accnumber; ?>" required class="form-control" id="exampleInputEmail1">
+                                                </div>
+                                            </div>
+                                        </div>
+                                
+                                        <div class="row">
+
+
+    <!-- Aadhar Card Number -->
+    <div class=" col-md-6 form-group">
+        <label for="adhar_number">Aadhar Card Number</label>
+        <input type="text" name="adhar_number" id="adhar_number" required class="form-control" 
+            maxlength="12" pattern="\d{12}" oninput="validateAadharCard()" title="Aadhar Card number must be a 12-digit number" placeholder="Enter 12-digit Aadhar Number">
+    </div>
+
+
+
+    <div class="col-md-6 form-group">
+        <label for="gallery_image">Client Image for Gallery</label>
+        <input type="file" name="gallery_image" class="form-control" id="gallery_image" accept="image/*" onchange="previewImage(event)" required>
+    </div>
+
+    <div class="col-md-12 form-group">
+    <label for="documents">Select Documents (Light Bill, Gas Bill , Vera bill )</label>
+    <input type="file" name="documents[]" id="documents" class="form-control" accept="image/*,application/pdf" multiple required>
+    <!-- <small class="form-text text-muted">You can select multiple files (PDF, images).</small> -->
+</div>
+
+
+
+<script type="text/javascript">
+    // Function to preview the selected image
+    function previewImage(event) {
+        var reader = new FileReader();
+        reader.onload = function() {
+            var output = document.getElementById('image_preview');
+            output.style.display = 'block';
+            output.src = reader.result;
+        };
+        reader.readAsDataURL(event.target.files[0]);
+    }
+</script>
+
+<script type="text/javascript">
+    // Function to validate Aadhar Card Number
+    function validateAadharCard() {
+        var aadharInput = document.getElementById("adhar_number");
+        var aadharValue = aadharInput.value;
+
+        // Ensure it only contains digits
+        if (/[^0-9]/.test(aadharValue)) {
+            aadharInput.setCustomValidity("Only numbers are allowed in the Aadhar Card number");
+        } else {
+            aadharInput.setCustomValidity("");
+        }
+
+        // Check that the input does not exceed 12 digits
+        if (aadharValue.length > 12) {
+            aadharInput.setCustomValidity("Aadhar Card number should not exceed 12 digits");
+        } else if (aadharValue.length < 12 && aadharValue.length > 0) {
+            aadharInput.setCustomValidity("Aadhar Card number should be exactly 12 digits");
+        } else {
+            aadharInput.setCustomValidity(""); // Reset if valid
+        }
+    }
+</script>
+        
+                                        <!-- /.card-body -->
+                                        <div class="card-footer">
+                                            <button type="submit" name="open_account" class="btn btn-success">Open iBanking Account</button>
+                                        </div>
+                                    </form>
+                                </div>
+                                <!-- /.card -->
+                            </div><!-- /.container-fluid -->
+                </section>
+                <!-- /.content -->
+            </div>
+        <?php } ?>
+        <!-- /.content-wrapper -->
+        <?php include("dist/_partials/footer.php"); ?>
+
+        <!-- Control Sidebar -->
+        <aside class="control-sidebar control-sidebar-dark">
+            <!-- Control sidebar content goes here -->
+        </aside>
+        <!-- /.control-sidebar -->
+    </div>
+    <!-- ./wrapper -->
+
+    <!-- jQuery -->
+    <script src="plugins/jquery/jquery.min.js"></script>
+    <!-- Bootstrap 4 -->
+    <script src="plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <!-- bs-custom-file-input -->
+    <script src="plugins/bs-custom-file-input/bs-custom-file-input.min.js"></script>
+    <!-- AdminLTE App -->
+    <script src="dist/js/adminlte.min.js"></script>
+    <!-- AdminLTE for demo purposes -->
+    <script src="dist/js/demo.js"></script>
+    <script type="text/javascript">
+        $(document).ready(function() {
+            bsCustomFileInput.init();
+        });
+    </script>
+</body>
+
+</html>
