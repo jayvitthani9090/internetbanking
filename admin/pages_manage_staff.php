@@ -76,6 +76,9 @@ if (isset($_GET['deleteStaff'])) {
                                             <th>Contact</th>
                                             <th>Email</th>
                                             <th>Gender</th>
+                                            <th>DOB</th>
+                                            <th>DOJ</th>
+                        
                                             <th>Action</th>
 
                                         </tr>
@@ -99,7 +102,8 @@ if (isset($_GET['deleteStaff'])) {
                                                 <td><?php echo $row->phone; ?></td>
                                                 <td><?php echo $row->email; ?></td>
                                                 <td><?php echo $row->sex; ?></td>
-
+                                                <td><?php echo $row->dob; ?></td>
+                                                 <td><?php echo $row->doj; ?></td>
                                                 <td>
                                                     <a class="btn btn-success btn-sm" href="pages_view_staff.php?staff_number=<?php echo $row->staff_number; ?>">
                                                         <i class="fas fa-cogs"></i>

@@ -145,10 +145,10 @@ if (isset($_POST['change_staff_password'])) {
                             <div class="col-md-9">
                                 <div class="card">
                                     <div class="card-header p-2">
-                                        <ul class="nav nav-pills">
+                                        <!-- <ul class="nav nav-pills">
                                             <li class="nav-item"><a class="nav-link active" href="#update_Profile" data-toggle="tab">Update Profile</a></li>
                                             <li class="nav-item"><a class="nav-link" href="#Change_Password" data-toggle="tab">Change Password</a></li>
-                                        </ul>
+                                        </ul> -->
                                     </div><!-- /.card-header -->
                                     <div class="card-body">
                                         <div class="tab-content">
@@ -164,17 +164,17 @@ if (isset($_POST['change_staff_password'])) {
                                                     <div class="form-group row">
                                                         <label for="inputEmail" class="col-sm-2 col-form-label">Email</label>
                                                         <div class="col-sm-10">
-                                                            <input type="email" name="email" required value="<?php echo $row->email; ?>" class="form-control" id="inputEmail">
+                                                            <input type="email" name="email" required value="<?php echo $row->email; ?>" class="form-control" id="inputEmail" readonly>
                                                         </div>
                                                     </div>
                                                     <div class="form-group row">
                                                         <label for="inputName2" class="col-sm-2 col-form-label">Contact</label>
                                                         <div class="col-sm-10">
-                                                            <input type="text" class="form-control" required name="phone" pattern="[0-9]{10}" title="Please enter a valid 10-digit phone number" value="<?php echo $row->phone; ?>" id="inputName2">
+                                                            <input type="text" class="form-control" required name="phone" pattern="[0-9]{10}" title="Please enter a valid 10-digit phone number" value="<?php echo $row->phone; ?>" id="inputName2" readonly>
                                                           
                                                         </div>
                                                     </div>
-                                                    <div class="form-group row">
+                                                    <!-- <div class="form-group row">
                                                         <label for="inputName2" class="col-sm-2 col-form-label">Profile Picture</label>
                                                         <div class="input-group col-sm-10">
                                                             <div class="custom-file">
@@ -182,7 +182,7 @@ if (isset($_POST['change_staff_password'])) {
                                                                 <label class="custom-file-label  col-form-label" for="exampleInputFile">Choose file</label>
                                                             </div>
                                                         </div>
-                                                    </div>
+                                                    </div> -->
                                                     <div class="form-group row">
                                                         <label for="inputName2" class="col-sm-2 col-form-label">Gender</label>
                                                         <div class="col-sm-10">
@@ -193,9 +193,9 @@ if (isset($_POST['change_staff_password'])) {
                                                         </div>
                                                     </div>
                                                     <div class="form-group row">
-                                                        <div class="offset-sm-2 col-sm-10">
+                                                        <!-- <div class="offset-sm-2 col-sm-10">
                                                             <button name="update_staff_account" type="submit" class="btn btn-outline-success">Update Account</button>
-                                                        </div>
+                                                        </div> -->
                                                     </div>
                                                 </form>
                                             </div>

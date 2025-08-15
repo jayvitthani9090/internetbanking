@@ -64,7 +64,19 @@ if (isset($_GET['deleteBankAcc'])) {
               <div class="card-header">
                 <h3 class="card-title">Select on any action options to manage your accounts</h3>
               </div>
+
+              <!-- 🔹 NEW DROPDOWN FILTER -->
               <div class="card-body">
+                <div class="mb-3">
+                  <label for="accTypeFilter"><strong>Filter by Account Type:</strong></label>
+                  <select id="accTypeFilter" class="form-control" style="width:200px; display:inline-block;">
+                    <option value="">All</option>
+                    <option value="Saving">Saving</option>
+                    <option value="Current">Current</option>
+                  </select>
+                </div>
+              <!-- 🔹 END NEW DROPDOWN FILTER -->
+
                 <table id="example1" class="table table-hover table-bordered table-striped">
                   <thead>
                     <tr>
@@ -89,14 +101,12 @@ if (isset($_GET['deleteBankAcc'])) {
                     // Fetch all iB_Accs with new fields
                     $ret = "SELECT * FROM iB_bankAccounts ORDER BY RAND()";
                     $stmt = $mysqli->prepare($ret);
-                    $stmt->execute(); // ok
+                    $stmt->execute();
                     $res = $stmt->get_result();
                     $cnt = 1;
                     while ($row = $res->fetch_object()) {
-                      // Trim Timestamp to DD-MM-YYYY : H-M-S
                       $dateOpened = $row->created_at;
                     ?>
-
                       <tr>
                         <td><?php echo $cnt; ?></td>
                         <td><?php echo $row->acc_name; ?></td>
@@ -113,7 +123,6 @@ if (isset($_GET['deleteBankAcc'])) {
                             No Image
                           <?php } ?>
                         </td>
-   
                         <td>
                           <?php if ($row->pancard_image) { ?>
                             <img src="<?php echo $row->pancard_image; ?>" alt="pancard Image" width="50" height="50">
@@ -121,7 +130,6 @@ if (isset($_GET['deleteBankAcc'])) {
                             No Image
                           <?php } ?>
                         </td>
-
                         <td>
                           <?php if ($row->gallery_image) { ?>
                             <img src="<?php echo $row->gallery_image; ?>" alt="Client Image" width="50" height="50">
@@ -129,7 +137,6 @@ if (isset($_GET['deleteBankAcc'])) {
                             No Image
                           <?php } ?>
                         </td>
-                        
                         <td>
                           <?php if ($row->other_image) { ?>
                             <img src="<?php echo $row->other_image; ?>" alt="other Image" width="50" height="50">
@@ -137,22 +144,20 @@ if (isset($_GET['deleteBankAcc'])) {
                             No Image
                           <?php } ?>
                         </td>
-
                         <td><?php echo date("d-M-Y", strtotime($dateOpened)); ?></td>
                         <td>
                           <a class="btn col-md-13 btn-success btn-sm" href="pages_update_client_accounts.php?account_id=<?php echo $row->account_id; ?>">
                             <i class="fas fa-cogs"></i>
                             Manage
                           </a>
-
-                          <a class="btn col-md-10  btn-danger btn-sm" href="pages_manage_acc_openings.php?deleteBankAcc=<?php echo $row->account_id; ?>">
+                          <a class="btn col-md-10 btn-danger btn-sm" href="pages_manage_acc_openings.php?deleteBankAcc=<?php echo $row->account_id; ?>">
                             <i class="fas fa-times"></i>
                             Close Account
                           </a>
                         </td>
                       </tr>
                     <?php $cnt = $cnt + 1; } ?>
-                    </tfoot>
+                  </tfoot>
                 </table>
               </div>
               <!-- /.card-body -->
@@ -169,10 +174,7 @@ if (isset($_GET['deleteBankAcc'])) {
     <?php include("dist/_partials/footer.php"); ?>
 
     <!-- Control Sidebar -->
-    <aside class="control-sidebar control-sidebar-dark">
-      <!-- Control sidebar content goes here -->
-    </aside>
-    <!-- /.control-sidebar -->
+    <aside class="control-sidebar control-sidebar-dark"></aside>
   </div>
   <!-- ./wrapper -->
 
@@ -187,20 +189,20 @@ if (isset($_GET['deleteBankAcc'])) {
   <script src="dist/js/adminlte.min.js"></script>
   <!-- AdminLTE for demo purposes -->
   <script src="dist/js/demo.js"></script>
-  <!-- page script -->
+
+  <!-- 🔹 UPDATED SCRIPT WITH FILTER FUNCTIONALITY -->
   <script>
     $(function() {
-      $("#example1").DataTable();
-      $('#example2').DataTable({
-        "paging": true,
-        "lengthChange": false,
-        "searching": false,
-        "ordering": true,
-        "info": true,
-        "autoWidth": false,
+      var table = $("#example1").DataTable();
+
+      $('#accTypeFilter').on('change', function() {
+        table.column(4) // Acc Type column index (0-based)
+             .search(this.value)
+             .draw();
       });
     });
   </script>
-</body>
+  <!-- 🔹 END UPDATED SCRIPT -->
 
+</body>
 </html>

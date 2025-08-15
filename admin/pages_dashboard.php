@@ -20,6 +20,22 @@ if (isset($_GET['Clear_Notifications'])) {
     $err = "Try Again Later";
   }
 }
+
+
+if (isset($_GET['RollBack_Transaction'])) {
+  $id = intval($_GET['RollBack_Transaction']);
+  $adn = "DELETE FROM  iB_Transactions  WHERE tr_id = ?";
+  $stmt = $mysqli->prepare($adn);
+  $stmt->bind_param('i', $id);
+  $stmt->execute();
+  $stmt->close();
+
+  if ($stmt) {
+    $info = "Transaction Rolled Back";
+  } else {
+    $err = "Try Again Later";
+  }
+}
 /*
     get all dashboard analytics 
     and numeric values from distinct 
@@ -371,6 +387,7 @@ $stmt->close();
                           <th>Amount</th>
                           <th>Acc. Owner</th>
                           <th>Timestamp</th>
+                          <!-- <th>Rollback transction</th> -->
                         </tr>
                       </thead>
                       <tbody><!-- Log on to codeastro.com for more projects! -->
@@ -402,6 +419,14 @@ $stmt->close();
                             <td>Rs. <?php echo $row->transaction_amt; ?></td>
                             <td><?php echo $row->client_name; ?></td>
                             <td><?php echo date("d-M-Y h:m:s ", strtotime($transTstamp)); ?></td>
+
+                            <!-- <td>
+                          <a class="badge badge-danger" href="pages_transactions_engine.php?RollBack_Transaction=<?php echo $row->tr_id; ?>">
+                            <i class="fas fa-power-off"></i>
+                            Roll Back Transaction
+                          </a> -->
+
+                        </td>
                           </tr>
 
                         <?php } ?>

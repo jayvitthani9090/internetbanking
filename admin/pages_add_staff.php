@@ -4,52 +4,83 @@ include('conf/config.php');
 include('conf/checklogin.php');
 check_login();
 $admin_id = $_SESSION['admin_id'];
-//register new account
+
+// Register new account
 if (isset($_POST['create_staff_account'])) {
-    //Register  Staff
+    // Register Staff
     $name = $_POST['name'];
     $staff_number = $_POST['staff_number'];
     $phone = $_POST['phone'];
     $email = $_POST['email'];
     $password = sha1(md5($_POST['password']));
     $sex  = $_POST['sex'];
+    $dob  = $_POST['dob'];
+    $doj  = $_POST['doj'];
 
+    // Profile picture validation
     $profile_pic  = $_FILES["profile_pic"]["name"];
-    move_uploaded_file($_FILES["profile_pic"]["tmp_name"], "dist/img/" . $_FILES["profile_pic"]["name"]);
+    $profile_ext = strtolower(pathinfo($profile_pic, PATHINFO_EXTENSION));
 
-    //Insert Captured information to a database table
-    $query = "INSERT INTO iB_staff (name, staff_number, phone, email, password, sex, profile_pic) VALUES (?,?,?,?,?,?,?)";
-    $stmt = $mysqli->prepare($query);
-    //bind paramaters
-    $rc = $stmt->bind_param('sssssss', $name, $staff_number, $phone, $email, $password, $sex, $profile_pic);
-    $stmt->execute();
+    // Aadhaar card image validation
+    $adharcard_img  = $_FILES["adharcard_img"]["name"];
+    $adhar_ext = strtolower(pathinfo($adharcard_img, PATHINFO_EXTENSION));
 
-    //declare a varible which will be passed to alert function
-    if ($stmt) {
-        $success = "Staff Account Created";
+    $allowed_ext = ['jpg', 'jpeg', 'png'];
+
+    // Calculate age from DOB
+    $dobDate = new DateTime($dob);
+$dojDate = new DateTime($doj);
+
+if (!in_array($profile_ext, $allowed_ext)) {
+    $err = "Only JPG and PNG formats are allowed for profile picture.";
+} elseif (!in_array($adhar_ext, $allowed_ext)) {
+    $err = "Only JPG and PNG formats are allowed for Aadhaar card image.";
+} elseif (!preg_match("/^[a-zA-Z ]+$/", $name)) {
+    $err = "Staff name should contain only letters and spaces.";
+} elseif ($sex == "" || $sex == "Select Gender") {
+    $err = "Please select a gender.";
+} elseif ($dojDate < $dobDate) {
+    $err = "Date of joining cannot be before date of birth.";
+} elseif ($dobDate > new DateTime()) {
+    $err = "Date of birth cannot be in the future.";
+} elseif ($dojDate > new DateTime()) {
+    $err = "Date of joining cannot be in the future.";
+} else {
+    // Calculate age at the time of joining
+    $ageAtJoining = $dojDate->diff($dobDate)->y;
+    if ($ageAtJoining < 20) {
+        $err = "Staff must be at least 20 years old at the time of joining.";
     } else {
-        $err = "Please Try Again Or Try Later";
+        // Upload files
+        move_uploaded_file($_FILES["profile_pic"]["tmp_name"], "dist/img/" . $profile_pic);
+        move_uploaded_file($_FILES["adharcard_img"]["tmp_name"], "dist/img/" . $adharcard_img);
+
+        // Insert into DB
+        $query = "INSERT INTO iB_staff (name, staff_number, phone, email, password, sex, dob, doj, profile_pic, adharcard_img) VALUES (?,?,?,?,?,?,?,?,?,?)";
+        $stmt = $mysqli->prepare($query);
+        $rc = $stmt->bind_param('ssssssssss', $name, $staff_number, $phone, $email, $password, $sex, $dob, $doj, $profile_pic, $adharcard_img);
+        $stmt->execute();
+
+        if ($stmt) {
+            $success = "Staff Account Created";
+        } else {
+            $err = "Please Try Again Or Try Later";
+        }
     }
 }
-
+}
 ?>
 <!DOCTYPE html>
-<html><!-- Log on to codeastro.com for more projects! -->
+<html>
 <meta http-equiv="content-type" content="text/html;charset=utf-8" />
 <?php include("dist/_partials/head.php"); ?>
 
 <body class="hold-transition sidebar-mini layout-fixed layout-navbar-fixed">
     <div class="wrapper">
-        <!-- Navbar -->
         <?php include("dist/_partials/nav.php"); ?>
-        <!-- /.navbar -->
-
-        <!-- Main Sidebar Container -->
         <?php include("dist/_partials/sidebar.php"); ?>
 
-        <!-- Content Wrapper. Contains page content -->
         <div class="content-wrapper">
-            <!-- Content Header (Page header) -->
             <section class="content-header">
                 <div class="container-fluid">
                     <div class="row mb-2">
@@ -64,58 +95,53 @@ if (isset($_POST['create_staff_account'])) {
                             </ol>
                         </div>
                     </div>
-                </div><!-- /.container-fluid -->
+                </div>
             </section>
 
-            <!-- Main content -->
             <section class="content">
                 <div class="container-fluid">
                     <div class="row">
-                        <!-- left column -->
                         <div class="col-md-12">
-                            <!-- general form elements -->
                             <div class="card card-purple">
                                 <div class="card-header">
                                     <h3 class="card-title">Fill All Fields</h3>
                                 </div>
-                                <!-- form start -->
                                 <form method="post" enctype="multipart/form-data" role="form">
                                     <div class="card-body">
                                         <div class="row">
-                                        <div class="col-md-6 form-group">
-    <label for="staffNameInput">Staff Name</label>
-    <input 
-        type="text" 
-        name="name" 
-        required 
-        class="form-control" 
-        id="staffNameInput"
-     
-        title="Staff name must contain at least 2 characters, and only alphabetic letters are allowed."
-        placeholder="Enter Staff Name"
-    >
-</div>
+                                            <div class="col-md-6 form-group">
+                                                <label for="staffNameInput">Staff Name</label>
+                                                <input 
+                                                    type="text" 
+                                                    name="name" 
+                                                    required 
+                                                    class="form-control" 
+                                                    id="staffNameInput"
+                                                    pattern="[A-Za-z ]{2,}"
+                                                    title="Staff name must contain only letters and spaces, at least 2 characters."
+                                                    placeholder="Enter Staff Name"
+                                                >
+                                            </div>
 
-                                            <div class=" col-md-6 form-group">
-                                                <label for="exampleInputPassword1">Staff Number</label>
+                                            <div class="col-md-6 form-group">
+                                                <label>Staff Number</label>
                                                 <?php
-                                                //PHP function to generate random passenger number
                                                 $length = 4;
-                                                $_staffNumber =  substr(str_shuffle('0123456789'), 1, $length);
+                                                $_staffNumber = substr(str_shuffle('0123456789'), 1, $length);
                                                 ?>
-                                                <input type="text" readonly name="staff_number" value="iBank-STAFF-<?php echo $_staffNumber; ?>" class="form-control" id="exampleInputPassword1" placeholder="Enter Staff number">
+                                                <input type="text" readonly name="staff_number" value="iBank-STAFF-<?php echo $_staffNumber; ?>" class="form-control">
                                             </div>
                                         </div>
 
                                         <div class="row">
                                             <div class=" col-md-6 form-group">
-                                                <label for="exampleInputEmail1">Staff Phone Number</label>
-                                                <input type="text" name="phone" required pattern="[0-9]{10}" title="Please enter a 10-digit phone number" class="form-control" id="exampleInputEmail1" placeholder="Enter Staff phone number">
+                                                <label>Staff Phone Number</label>
+                                                <input type="text" name="phone" required pattern="[0-9]{10}" title="Please enter a 10-digit phone number" class="form-control" placeholder="Enter Staff phone number">
                                             </div>
                                             <div class=" col-md-6 form-group">
-                                                <label for="exampleInputPassword1" require>Staff Gender</label>
-                                                <select class="form-control" name="sex">
-                                                    <option>Select Gender</option>
+                                                <label>Staff Gender</label>
+                                                <select class="form-control" name="sex" required>
+                                                    <option value="">Select Gender</option>
                                                     <option>Female</option>
                                                     <option>Male</option>
                                                 </select>
@@ -123,61 +149,78 @@ if (isset($_POST['create_staff_account'])) {
                                         </div>
 
                                         <div class="row">
-                                        <div class="col-md-6 form-group">
-    <label for="exampleInputEmail1">Staff Email</label>
-    <input type="email" name="email" required class="form-control" id="exampleInputEmail1" placeholder="Enter email address">
-</div>
+                                            <div class="col-md-6 form-group">
+                                                <label>Staff Email</label>
+                                                <input type="email" name="email" required class="form-control" placeholder="Enter email address">
+                                            </div>
 
+                                            <div class="col-md-6 form-group">
+                                                <label>Staff Password</label>
+                                                <input type="password" name="password" required class="form-control" placeholder="Enter Staff Password">
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
                                             <div class=" col-md-6 form-group">
-                                                <label for="exampleInputPassword1">Staff Password</label>
-                                                <input type="password" name="password" required class="form-control" id="exampleInputEmail1" placeholder="Enter Staff Password">
+                                                <label>Date of Birth</label>
+                                                <input type="date" name="dob" required class="form-control">
+                                            </div>
+                                            <div class=" col-md-6 form-group">
+                                                <label>Date of Joining</label>
+                                                <input type="date" name="doj" required class="form-control">
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="form-group">
+                                            <label>Staff Profile Picture</label>
+                                            <div class="input-group">
+                                                <div class="custom-file">
+                                                    <input 
+                                                        type="file" 
+                                                        name="profile_pic" 
+                                                        class="custom-file-input" 
+                                                        accept=".jpg, .jpeg, .png"
+                                                        required
+                                                    >
+                                                    <label class="custom-file-label">Choose file</label>
+                                                </div>
                                             </div>
                                         </div>
 
                                         <div class="form-group">
-                                            <label for="exampleInputFile">Staff Profile Picture</label>
+                                            <label>Aadhaar Card Image</label>
                                             <div class="input-group">
                                                 <div class="custom-file">
-                                                    <input type="file" name="profile_pic" class="custom-file-input" id="exampleInputFile">
-                                                    <label class="custom-file-label" for="exampleInputFile">Choose file</label>
-                                                </div>
-                                                <div class="input-group-append">
-                                                    <span class="input-group-text" id="">Upload</span>
+                                                    <input 
+                                                        type="file" 
+                                                        name="adharcard_img" 
+                                                        class="custom-file-input" 
+                                                        accept=".jpg, .jpeg, .png"
+                                                        required
+                                                    >
+                                                    <label class="custom-file-label">Choose file</label>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
-                                    <!-- /.card-body -->
+
                                     <div class="card-footer">
                                         <button type="submit" name="create_staff_account" class="btn btn-success">Add Staff</button>
                                     </div>
                                 </form>
                             </div>
-                            <!-- /.card -->
-                        </div><!-- /.container-fluid -->
+                        </div>
             </section>
-            <!-- /.content -->
         </div>
-        <!-- /.content-wrapper -->
+
         <?php include("dist/_partials/footer.php"); ?>
-
-        <!-- Control Sidebar -->
-        <aside class="control-sidebar control-sidebar-dark">
-            <!-- Control sidebar content goes here -->
-        </aside>
-        <!-- /.control-sidebar -->
+        <aside class="control-sidebar control-sidebar-dark"></aside>
     </div>
-    <!-- ./wrapper -->
 
-    <!-- jQuery -->
     <script src="plugins/jquery/jquery.min.js"></script>
-    <!-- Bootstrap 4 -->
     <script src="plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
-    <!-- bs-custom-file-input -->
     <script src="plugins/bs-custom-file-input/bs-custom-file-input.min.js"></script>
-    <!-- AdminLTE App -->
     <script src="dist/js/adminlte.min.js"></script>
-    <!-- AdminLTE for demo purposes -->
     <script src="dist/js/demo.js"></script>
     <script type="text/javascript">
         $(document).ready(function() {
@@ -185,5 +228,4 @@ if (isset($_POST['create_staff_account'])) {
         });
     </script>
 </body>
-
 </html>
