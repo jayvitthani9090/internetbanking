@@ -207,34 +207,46 @@ if (isset($_POST['open_account'])) {
                                     <div class="row">
                                         <div class="col-md-6 form-group">
                                             <label>Aadhaar Card Number</label>
-                                            <input type="text" name="adhar_number" maxlength="12" pattern="\d{12}" required class="form-control" placeholder="Enter 12-digit Aadhaar Number">
-                                        </div>
+<input type="text" id="adhar_number" name="adhar_number" maxlength="12" required class="form-control" placeholder="Enter 12-digit Aadhaar Number" oninput="validateAadhaar(this)">
+                                            <span id="aadhaar-error" style="color:red;font-size:13px;display:none;">Aadhaar must be exactly 12 digits.</span>
+                                                                               </div>
                                         <div class="col-md-6 form-group">
                                             <label>Pan Card Number</label>
-                                            <input type="text" name="pancard_number" maxlength="10" pattern="[A-Z]{5}[0-9]{4}[A-Z]{1}" required class="form-control" placeholder="Enter Pan Card Number">
-                                        </div>
+<input type="text" id="pancard_number" name="pancard_number" maxlength="10" required class="form-control" placeholder="Enter PAN Card Number" oninput="validatePan(this)">
+                                            <span id="pan-error" style="color:red;font-size:13px;display:none;">PAN must be 10 characters (e.g., ABCDE1234F).</span> <!-- ✅ NEW -->
+                                                                                </div>
                                     </div>
 
                                     <div class="row">
                                         <div class="col-md-6 form-group">
-                                            <label>Aadhaar Card Image</label>
-                                            <input type="file" name="adhar_image" accept="image/jpeg, image/png" class="form-control" required>
-                                        </div>
-                                        <div class="col-md-6 form-group">
-                                            <label>Pan Card Image</label>
-                                            <input type="file" name="pancard_image" accept="image/jpeg, image/png" class="form-control" required>
-                                        </div>
+    <label>Aadhaar Card Image</label>
+    <input type="file" name="adhar_image" id="adhar_image" accept="image/jpeg, image/png" class="form-control" required onchange="validateFile(this)">
+    <!-- ✅ NEW ERROR MESSAGE -->
+    <span id="adhar-error" style="color:red;font-size:13px;display:none;">Only JPG or PNG files allowed.</span>
+</div>
+                                        <!-- PAN Image -->
+<div class="col-md-6 form-group">
+    <label>Pan Card Image</label>
+    <input type="file" name="pancard_image" id="pancard_image" accept="image/jpeg, image/png" class="form-control" required onchange="validateFile(this)">
+    <!-- ✅ NEW ERROR MESSAGE -->
+    <span id="panimg-error" style="color:red;font-size:13px;display:none;">Only JPG or PNG files allowed.</span>
+</div>
                                     </div>
 
                                     <div class="row">
                                         <div class="col-md-6 form-group">
-                                            <label>Client Image for Gallery</label>
-                                            <input type="file" name="gallery_image" accept="image/jpeg, image/png" class="form-control" required>
-                                        </div>
-                                        <div class="col-md-6 form-group">
-                                            <label>Address Proof (Light/Gas/Bill)</label>
-                                            <input type="file" name="other_image" accept="image/jpeg, image/png, application/pdf" class="form-control" multiple required>
-                                        </div>
+    <label>Client Image for Gallery</label>
+    <input type="file" name="gallery_image" id="gallery_image" accept="image/jpeg, image/png" class="form-control" required onchange="validateFile(this)">
+    <!-- ✅ NEW ERROR MESSAGE -->
+    <span id="gallery-error" style="color:red;font-size:13px;display:none;">Only JPG or PNG files allowed.</span>
+</div>
+                                        <!-- Address Proof -->
+<div class="col-md-6 form-group">
+    <label>Address Proof (Light/Gas/Bill)</label>
+    <input type="file" name="other_image" id="other_image" accept="image/jpeg, image/png, application/pdf" class="form-control" multiple required onchange="validateFile(this)">
+    <!-- ✅ NEW ERROR MESSAGE -->
+    <span id="other-error" style="color:red;font-size:13px;display:none;">Only JPG, PNG, or PDF files allowed.</span>
+</div>
                                     </div>
 
                                 </div>
@@ -273,6 +285,58 @@ if (isset($_POST['open_account'])) {
             nameInput.setCustomValidity("");
         }
     }
+
+    // ✅ NEW FUNCTION for real-time Aadhaar validation
+    function validateAadhaar(input) {
+        let error = document.getElementById("aadhaar-error");
+        let regex = /^\d{12}$/;
+        if (!regex.test(input.value)) {
+            input.setCustomValidity("Aadhaar must be exactly 12 digits.");
+            error.style.display = "block";
+        } else {
+            input.setCustomValidity("");
+            error.style.display = "none";
+        }
+    }
+
+     // ✅ NEW PAN validation (real-time)
+    function validatePan(input) {
+        let error = document.getElementById("pan-error");
+        let regex = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
+        if (!regex.test(input.value)) {
+            input.setCustomValidity("Invalid PAN format (ABCDE1234F).");
+            error.style.display = "block";
+        } else {
+            input.setCustomValidity("");
+            error.style.display = "none";
+        }
+    }
+
+    function validateFile(input) {
+    let file = input.files[0];
+    if (!file) return; // no file selected
+
+    let allowedImageTypes = ["image/jpeg", "image/png"];
+    let allowedOtherTypes = ["image/jpeg", "image/png", "application/pdf"];
+
+    let errorSpan = document.getElementById(input.id + "-error");
+
+    if (input.id === "other_image") {
+        if (!allowedOtherTypes.includes(file.type)) {
+            input.value = ""; // reset invalid file
+            errorSpan.style.display = "block";
+        } else {
+            errorSpan.style.display = "none";
+        }
+    } else {
+        if (!allowedImageTypes.includes(file.type)) {
+            input.value = ""; // reset invalid file
+            errorSpan.style.display = "block";
+        } else {
+            errorSpan.style.display = "none";
+        }
+    }
+}
 </script>
 </body>
 </html>

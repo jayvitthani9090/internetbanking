@@ -15,80 +15,72 @@ function validateEmail($email) {
 
 // Function to validate client contact number
 function validatePhoneNumber($phone) {
-    // You can adjust the regular expression based on your requirements
     return preg_match("/^\d{10}$/", $phone); // 10-digit phone number validation
 }
 
 // Function to validate password strength
 function validatePassword($password) {
-    // Minimum length requirement
     $min_length = 8;
-    
-    // Regular expressions to check for uppercase, lowercase, numbers, and special characters
     $uppercase_regex = '/[A-Z]/';
     $lowercase_regex = '/[a-z]/';
     $number_regex = '/[0-9]/';
-    $special_char_regex = '/[^A-Za-z0-9]/'; // Matches any character that is not alphanumeric
-    
-    // Check if the password meets the minimum length requirement
+    $special_char_regex = '/[^A-Za-z0-9]/';
+
     if (strlen($password) < $min_length) {
         return "Password must be at least $min_length characters long";
     }
-    
-    // Check if the password contains at least one uppercase letter
     if (!preg_match($uppercase_regex, $password)) {
         return "Password must contain at least one uppercase letter";
     }
-    
-    // Check if the password contains at least one lowercase letter
     if (!preg_match($lowercase_regex, $password)) {
         return "Password must contain at least one lowercase letter";
     }
-    
-    // Check if the password contains at least one number
     if (!preg_match($number_regex, $password)) {
         return "Password must contain at least one number";
     }
-    
-    // Check if the password contains at least one special character
     if (!preg_match($special_char_regex, $password)) {
         return "Password must contain at least one special character";
     }
-    
-    // Password meets all criteria
     return true;
 }
 
 // Register new account
 if (isset($_POST['create_account'])) {
-    // Register Client
     $name = $_POST['name'];
     $phone = $_POST['phone'];
     $email = $_POST['email'];
-    $password = sha1(md5($_POST['password'])); // Note: Consider using a more secure hashing algorithm
+    $password = sha1(md5($_POST['password'])); // Note: Consider using password_hash instead
     $address  = $_POST['address'];
     $client_number = generateClientNumber();
 
-    // Validate email and phone number
     if (!validateEmail($email)) {
         $err = "Invalid email address";
     } elseif (!validatePhoneNumber($phone)) {
-        $err = "Invalid client contact number. Please enter a 10-digit phone number.";
+        // $err_phone = "Invalid client contact number. Please enter a 10-digit phone number."; // ✅ SERVER-SIDE
     } else {
-        // Validate password
         $password_validation = validatePassword($_POST['password']);
         if ($password_validation !== true) {
-            $err = $password_validation;
+            $err_password = $password_validation; // ✅ SERVER-SIDE
         } else {
-            // Insert Captured information to a database table
-            $query = "INSERT INTO iB_clients (name, client_number, phone, email, password, address) VALUES (?,?,?,?,?,?)";
-            $stmt = $mysqli->prepare($query);
-            // Bind parameters
-            $stmt->bind_param('ssssss', $name, $client_number, $phone, $email, $password, $address);
-            if ($stmt->execute()) {
-                $success = "Account Created";
+            // Check if email already exists
+            $check = "SELECT email FROM iB_clients WHERE email = ?";
+            $stmt = $mysqli->prepare($check);
+            $stmt->bind_param('s', $email);
+            $stmt->execute();
+            $stmt->store_result();
+
+            if ($stmt->num_rows > 0) {
+                $err = "Email already registered. Please login.";
             } else {
-                $err = "Please Try Again Or Try Later";
+                // Insert Captured information to a database table
+                $query = "INSERT INTO iB_clients (name, client_number, phone, email, password, address) VALUES (?,?,?,?,?,?)";
+                $stmt = $mysqli->prepare($query);
+                $stmt->bind_param('ssssss', $name, $client_number, $phone, $email, $password, $address);
+                if ($stmt->execute()) {
+                    $success = "Account Created";
+                } else {
+                    $err = "Please Try Again Or Try Later";
+                }
             }
         }
     }
@@ -107,32 +99,14 @@ while ($auth = $res->fetch_object()) {
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <title><?php echo $auth->sys_name; ?> - Sign Up</title>
-    <!-- Add Bootstrap CSS link -->
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
     <style>
-        /* Custom CSS for form styling */
-        .login-box {
-            width: 400px;
-            margin: auto;
-            margin-top: 100px;
-        }
-        .login-logo {
-            font-size: 24px;
-            font-weight: bold;
-            text-align: center;
-            margin-bottom: 20px;
-        }
-        .login-card-body {
-            padding: 20px;
-        }
-        .btn-success {
-            background-color: #28a745;
-            border-color: #28a745;
-        }
-        .btn-success:hover {
-            background-color: #218838;
-            border-color: #1e7e34;
-        }
+        .login-box { width: 400px; margin: auto; margin-top: 100px; }
+        .login-logo { font-size: 24px; font-weight: bold; text-align: center; margin-bottom: 20px; }
+        .login-card-body { padding: 20px; }
+        .btn-success { background-color: #28a745; border-color: #28a745; }
+        .btn-success:hover { background-color: #218838; border-color: #1e7e34; }
+        .error-text { color: red; font-size: 14px; margin-top: -10px; margin-bottom: 10px; }
     </style>
 </head>
 <body>
@@ -143,20 +117,18 @@ while ($auth = $res->fetch_object()) {
         <div class="card">
             <div class="card-body login-card-body">
                 <p class="login-box-msg">Sign Up</p>
-                <?php if(isset($err)) { ?>
-                    <div class="alert alert-danger"><?php echo $err; ?></div>
-                <?php } ?>
-                <?php if(isset($success)) { ?>
-                    <div class="alert alert-success"><?php echo $success; ?></div>
-                <?php } ?>
-                <form method="post">
+                <?php if(isset($err)) { ?><div class="alert alert-danger"><?php echo $err; ?></div><?php } ?>
+                <?php if(isset($success)) { ?><div class="alert alert-success"><?php echo $success; ?></div><?php } ?>
+                
+                <form method="post" id="signupForm">
                     <div class="input-group mb-3">
                         <input type="text" name="name" required class="form-control" placeholder="Full Name">
                     </div>
-                   
                     <div class="input-group mb-3">
-                        <input type="text" name="phone" required class="form-control" placeholder="Phone Number">
+                        <input type="text" name="phone" id="phone" required class="form-control" placeholder="Phone Number">
                     </div>
+                    <div id="phoneError" class="error-text"></div> <!-- ✅ LIVE ERROR -->
+
                     <div class="input-group mb-3">
                         <input type="text" name="address" required class="form-control" placeholder="Address">
                     </div>
@@ -164,29 +136,54 @@ while ($auth = $res->fetch_object()) {
                         <input type="email" name="email" required class="form-control" placeholder="Email Id">
                     </div>
                     <div class="input-group mb-3">
-                        <input type="password" name="password" required class="form-control" placeholder="Password">
+                        <input type="password" name="password" id="password" required class="form-control" placeholder="Password">
                     </div>
+                    <div id="passwordError" class="error-text"></div> <!-- ✅ LIVE ERROR -->
+
+                    <?php if(isset($err_phone)) { ?><div class="error-text"><?php echo $err_phone; ?></div><?php } ?>
+                    <?php if(isset($err_password)) { ?><div class="error-text"><?php echo $err_password; ?></div><?php } ?>
+
                     <div class="row">
-                        <div class="col-8">
-                        </div>
+                        <div class="col-8"></div>
                         <div class="col-4">
                             <button type="submit" name="create_account" class="btn btn-success btn-block">Sign Up</button>
                         </div>
                     </div>
                 </form>
+                
                 <p class="mb-0">
                     <a href="pages_client_index.php" class="text-center">Login</a>
                 </p>
             </div>
         </div>
     </div>
-    <!-- Add Bootstrap JS link -->
-    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@1.16.1/dist/umd/popper.min.js"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    
+    <!-- ✅ LIVE VALIDATION SCRIPT -->
+    <script>
+        document.getElementById("phone").addEventListener("input", function() {
+            let phone = this.value;
+            let errorDiv = document.getElementById("phoneError");
+            if (!/^\d{10}$/.test(phone)) {
+                errorDiv.textContent = "Phone number must be exactly 10 digits";
+            } else {
+                errorDiv.textContent = "";
+            }
+        });
+
+        document.getElementById("password").addEventListener("input", function() {
+            let password = this.value;
+            let errorDiv = document.getElementById("passwordError");
+            let rules = [
+                { regex: /.{8,}/, message: "At least 8 characters" },
+                { regex: /[A-Z]/, message: "At least 1 uppercase letter" },
+                { regex: /[a-z]/, message: "At least 1 lowercase letter" },
+                { regex: /[0-9]/, message: "At least 1 number" },
+                { regex: /[^A-Za-z0-9]/, message: "At least 1 special character" }
+            ];
+            let errors = rules.filter(r => !r.regex.test(password)).map(r => r.message);
+            errorDiv.textContent = errors.join(", ");
+        });
+    </script>
 </body>
 </html>
-<?php
-} // End of while loop
-?>
-\
+<?php } ?>

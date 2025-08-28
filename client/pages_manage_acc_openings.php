@@ -21,7 +21,6 @@ if (isset($_GET['deleteBankAcc'])) {
   }
 }
 ?>
-<!-- Log on to codeastro.com for more projects! -->
 <!DOCTYPE html>
 <html>
 <meta http-equiv="content-type" content="text/html;charset=utf-8" />
@@ -53,7 +52,7 @@ if (isset($_GET['deleteBankAcc'])) {
               </ol>
             </div>
           </div>
-        </div><!-- /.container-fluid -->
+        </div>
       </section>
 
       <!-- Main content -->
@@ -76,27 +75,25 @@ if (isset($_GET['deleteBankAcc'])) {
                       <th>Acc Owner</th>
                       <th>Aadhar Card Number</th>
                       <th>Pan Card Number</th>
-                      <th>adhar image</th>
-                      <th>pancard image</th>
+                      <th>Aadhar Image</th>
+                      <th>PanCard Image</th>
                       <th>Client Image</th>
-                      <th>other image</th>
+                      <th>Other Image</th>
                       <th>Date Opened</th>
                       <th>Action</th>
                     </tr>
                   </thead>
                   <tbody>
                     <?php
-                    // Fetch all iB_Accs with new fields
-                    $ret = "SELECT * FROM iB_bankAccounts ORDER BY RAND()";
+                    // Fetch all accounts
+                    $ret = "SELECT * FROM iB_bankAccounts ORDER BY created_at DESC";
                     $stmt = $mysqli->prepare($ret);
-                    $stmt->execute(); // ok
+                    $stmt->execute();
                     $res = $stmt->get_result();
                     $cnt = 1;
                     while ($row = $res->fetch_object()) {
-                      // Trim Timestamp to DD-MM-YYYY : H-M-S
                       $dateOpened = $row->created_at;
                     ?>
-
                       <tr>
                         <td><?php echo $cnt; ?></td>
                         <td><?php echo $row->acc_name; ?></td>
@@ -108,20 +105,18 @@ if (isset($_GET['deleteBankAcc'])) {
                         <td><?php echo $row->pancard_number; ?></td>
                         <td>
                           <?php if ($row->adhar_image) { ?>
-                            <img src="<?php echo $row->adhar_image; ?>" alt="adhar Image" width="100" height="100">
+                            <img src="<?php echo $row->adhar_image; ?>" alt="Aadhar Image" width="100" height="100">
                           <?php } else { ?>
                             No Image
                           <?php } ?>
                         </td>
-   
                         <td>
                           <?php if ($row->pancard_image) { ?>
-                            <img src="<?php echo $row->pancard_image; ?>" alt="pancard Image" width="50" height="50">
+                            <img src="<?php echo $row->pancard_image; ?>" alt="Pancard Image" width="50" height="50">
                           <?php } else { ?>
                             No Image
                           <?php } ?>
                         </td>
-
                         <td>
                           <?php if ($row->gallery_image) { ?>
                             <img src="<?php echo $row->gallery_image; ?>" alt="Client Image" width="50" height="50">
@@ -129,52 +124,37 @@ if (isset($_GET['deleteBankAcc'])) {
                             No Image
                           <?php } ?>
                         </td>
-                        
                         <td>
                           <?php if ($row->other_image) { ?>
-                            <img src="<?php echo $row->other_image; ?>" alt="other Image" width="50" height="50">
+                            <img src="<?php echo $row->other_image; ?>" alt="Other Image" width="50" height="50">
                           <?php } else { ?>
                             No Image
                           <?php } ?>
                         </td>
-
                         <td><?php echo date("d-M-Y", strtotime($dateOpened)); ?></td>
                         <td>
-                          <a class="btn col-md-13 btn-success btn-sm" href="pages_update_client_accounts.php?account_id=<?php echo $row->account_id; ?>">
-                            <i class="fas fa-cogs"></i>
-                            Manage
+                          <a class="btn btn-success btn-sm" href="pages_update_client_accounts.php?account_id=<?php echo $row->account_id; ?>">
+                            <i class="fas fa-cogs"></i> Manage
                           </a>
-
-                          <a class="btn col-md-12  btn-danger btn-sm" href="pages_manage_acc_openings.php?deleteBankAcc=<?php echo $row->account_id; ?>">
-                            <i class="fas fa-times"></i>
-                            Close Account
+                          <a class="btn btn-danger btn-sm" href="pages_manage_acc_openings.php?deleteBankAcc=<?php echo $row->account_id; ?>" onclick="return confirm('Are you sure you want to close this account?');">
+                            <i class="fas fa-times"></i> Close Account
                           </a>
                         </td>
                       </tr>
-                    <?php $cnt = $cnt + 1; } ?>
-                    </tfoot>
+                    <?php $cnt++; } ?>
+                  </tbody>
                 </table>
               </div>
-              <!-- /.card-body -->
             </div>
-            <!-- /.card -->
           </div>
-          <!-- /.col -->
         </div>
-        <!-- /.row -->
       </section>
-      <!-- /.content -->
     </div>
-    <!-- /.content-wrapper -->
+
     <?php include("dist/_partials/footer.php"); ?>
 
-    <!-- Control Sidebar -->
-    <aside class="control-sidebar control-sidebar-dark">
-      <!-- Control sidebar content goes here -->
-    </aside>
-    <!-- /.control-sidebar -->
+    <aside class="control-sidebar control-sidebar-dark"></aside>
   </div>
-  <!-- ./wrapper -->
 
   <!-- jQuery -->
   <script src="plugins/jquery/jquery.min.js"></script>
@@ -185,22 +165,12 @@ if (isset($_GET['deleteBankAcc'])) {
   <script src="plugins/datatables-bs4/js/dataTables.bootstrap4.js"></script>
   <!-- AdminLTE App -->
   <script src="dist/js/adminlte.min.js"></script>
-  <!-- AdminLTE for demo purposes -->
+  <!-- Demo -->
   <script src="dist/js/demo.js"></script>
-  <!-- page script -->
   <script>
     $(function() {
       $("#example1").DataTable();
-      $('#example2').DataTable({
-        "paging": true,
-        "lengthChange": false,
-        "searching": false,
-        "ordering": true,
-        "info": true,
-        "autoWidth": false,
-      });
     });
   </script>
 </body>
-
 </html>

@@ -53,7 +53,11 @@ if (isset($_POST['change_password'])) {
 ?>
 <!DOCTYPE html>
 <html>
-<?php include("dist/_partials/head.php"); ?>
+<head>
+    <?php include("dist/_partials/head.php"); ?>
+    <!-- Font Awesome for Eye Icon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+</head>
 <body class="hold-transition sidebar-mini layout-fixed layout-navbar-fixed">
 <div class="wrapper">
     <?php include("dist/_partials/nav.php"); ?>
@@ -157,14 +161,20 @@ if (isset($_POST['change_password'])) {
                                         <form method="post" class="form-horizontal">
                                             <div class="form-group row">
                                                 <label for="newPass" class="col-sm-2 col-form-label">New Password</label>
-                                                <div class="col-sm-10">
+                                                <div class="col-sm-10 input-group">
                                                     <input type="password" name="password" class="form-control" required id="newPass">
+                                                    <div class="input-group-append">
+                                                        <span class="input-group-text"><i class="fas fa-eye toggle-password" toggle="#newPass" style="cursor:pointer;"></i></span>
+                                                    </div>
                                                 </div>
                                             </div>
                                             <div class="form-group row">
                                                 <label for="confirmPass" class="col-sm-2 col-form-label">Confirm New Password</label>
-                                                <div class="col-sm-10">
+                                                <div class="col-sm-10 input-group">
                                                     <input type="password" name="confirm_password" class="form-control" required id="confirmPass">
+                                                    <div class="input-group-append">
+                                                        <span class="input-group-text"><i class="fas fa-eye toggle-password" toggle="#confirmPass" style="cursor:pointer;"></i></span>
+                                                    </div>
                                                 </div>
                                             </div>
                                             <div class="form-group row">
@@ -191,5 +201,18 @@ if (isset($_POST['change_password'])) {
 <script src="plugins/jquery/jquery.min.js"></script>
 <script src="plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
 <script src="dist/js/adminlte.min.js"></script>
+
+<!-- Password Toggle Script -->
+<script>
+$(document).on("click", ".toggle-password", function() {
+    $(this).toggleClass("fa-eye fa-eye-slash");
+    var input = $($(this).attr("toggle"));
+    if (input.attr("type") === "password") {
+        input.attr("type", "text");
+    } else {
+        input.attr("type", "password");
+    }
+});
+</script>
 </body>
 </html>

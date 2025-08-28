@@ -9,16 +9,14 @@ if (isset($_POST['login'])) {
   $stmt->execute(); //execute bind
   $stmt->bind_result($email, $password, $client_id); //bind result
   $rs = $stmt->fetch();
-  $_SESSION['client_id'] = $client_id; //assaign session toc lient id
-  //$uip=$_SERVER['REMOTE_ADDR'];
-  //$ldate=date('d/m/Y h:i:s', time());
-  if ($rs) { //if its sucessfull
+  $_SESSION['client_id'] = $client_id; //assign session to client id
+  if ($rs) { //if its successful
     header("location:pages_dashboard.php");
   } else {
-    #echo "<script>alert('Access Denied Please Check Your Credentials');</script>";
     $err = "Access Denied Please Check Your Credentials";
   }
 }
+
 /* Persisit System Settings On Brand */
 $ret = "SELECT * FROM `iB_SystemSettings` ";
 $stmt = $mysqli->prepare($ret);
@@ -30,11 +28,15 @@ while ($auth = $res->fetch_object()) {
   <html>
   <meta http-equiv="content-type" content="text/html;charset=utf-8" />
   <?php include("dist/_partials/head.php"); ?>
+
+  <!-- ✅ FontAwesome for eye icon -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
   <body class="hold-transition login-page">
     <div class="login-box">
       <div class="login-logo">
         <p><?php echo $auth->sys_name; ?></p>
-      </div><!-- Log on to codeastro.com for more projects! -->
+      </div>
       <!-- /.login-logo -->
       <div class="card">
         <div class="card-body login-card-body">
@@ -49,14 +51,17 @@ while ($auth = $res->fetch_object()) {
                 </div>
               </div>
             </div>
+
+            <!-- ✅ Password Field with Eye Icon -->
             <div class="input-group mb-3">
-              <input type="password" name="password" class="form-control" placeholder="Password">
+              <input type="password" name="password" id="password" class="form-control" placeholder="Password"> <!-- ✅ UPDATED CODE -->
               <div class="input-group-append">
                 <div class="input-group-text">
-                  <span class="fas fa-lock"></span>
+                  <span id="togglePassword" class="fas fa-eye"></span> <!-- ✅ UPDATED CODE -->
                 </div>
               </div>
             </div>
+
             <div class="row">
               <div class="col-8">
                 <div class="icheck-primary">
@@ -74,17 +79,22 @@ while ($auth = $res->fetch_object()) {
             </div>
           </form>
 
-
           <!-- /.social-auth-links -->
 
           <p class="mb-1">
             <a href="pages_reset_pwd.php">I forgot my password</a>
           </p> 
 
-
           <p class="mb-0">
             <a href="pages_client_signup.php" class="text-center">Register a new account</a>
-          </p><!-- Log on to codeastro.com for more projects! -->
+          </p>
+
+          <?php
+          // ✅ Show error if login fails
+          if (isset($err)) {
+            echo "<p style='color:red;'>$err</p>";
+          }
+          ?>
 
         </div>
         <!-- /.login-card-body -->
@@ -99,8 +109,22 @@ while ($auth = $res->fetch_object()) {
     <!-- AdminLTE App -->
     <script src="dist/js/adminlte.min.js"></script>
 
-  </body>
+    <!-- ✅ Show/Hide Password Script -->
+    <script>
+      const togglePassword = document.querySelector('#togglePassword');
+      const password = document.querySelector('#password');
 
+      togglePassword.addEventListener('click', function () {
+        // toggle input type
+        const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+        password.setAttribute('type', type);
+
+        // toggle the eye / eye-slash icon
+        this.classList.toggle('fa-eye-slash');
+      });
+    </script>
+
+  </body>
   </html>
 <?php
 } ?>

@@ -13,16 +13,12 @@
   while ($row = $res->fetch_object()) {
     //set automatically logged in user default image if they have not updated their pics
     if ($row->profile_pic == '') {
-      $profile_picture = "<img src='../admin/dist/img/user_icon.png' class=' elevation-2' alt='User Image'>
-                ";
+      $profile_picture = "<img src='../admin/dist/img/user_icon.png' class=' elevation-2' alt='User Image'>";
     } else {
-      $profile_picture = "<img src='../admin/dist/img/$row->profile_pic' class='elevation-2' alt='User Image'>
-                ";
+      $profile_picture = "<img src='../admin/dist/img/$row->profile_pic' class='elevation-2' alt='User Image'>";
     }
 
-
-
-    /* Persisit System Settings On Brand */
+    /* Persist System Settings On Brand */
     $ret = "SELECT * FROM `iB_SystemSettings` ";
     $stmt = $mysqli->prepare($ret);
     $stmt->execute(); //ok
@@ -50,32 +46,33 @@
         <!-- Sidebar Menu -->
         <nav class="mt-2">
           <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
-            <!-- Add icons to the links using the .nav-icon class
-               with font-awesome or any other icon font library -->
 
-            <li class="nav-item has-treeview">
+            <!-- Dashboard -->
+            <li class="nav-item">
               <a href="pages_dashboard.php" class="nav-link">
                 <i class="nav-icon fas fa-tachometer-alt"></i>
-                <p>
-                  Dashboard
-
-                </p>
+                <p>Dashboard</p>
               </a>
             </li>
-            <!-- ./DAshboard -->
 
-            <!--Account -->
+            <!-- Account -->
             <li class="nav-item">
               <a href="pages_account.php" class="nav-link">
                 <i class="nav-icon fas fa-user-tie"></i>
-                <p>
-                  Account
-                </p>
+                <p>Account</p>
               </a>
             </li>
-            <!-- ./Account-->
 
-            <!--iBank Accounts-->
+            <!-- KYC -->
+            <!-- <li class="nav-item">
+              <a href="pages_kyc.php" class="nav-link">
+                <i class="nav-icon fas fa-id-card"></i>
+                <p>KYC Verification</p>
+              </a>
+            </li> -->
+            <!-- ./KYC -->
+
+            <!-- iBank Accounts -->
             <li class="nav-item has-treeview">
               <a href="#" class="nav-link">
                 <i class="nav-icon fas fa-briefcase"></i>
@@ -91,20 +88,19 @@
                     <p>Open iBank Acc</p>
                   </a>
                 </li>
-                <li class="nav-item">
+                <!-- <li class="nav-item">
                   <a href="pages_manage_acc_openings.php" class="nav-link">
                     <i class="fas fa-cog nav-icon"></i>
                     <p>My iBank Accounts</p>
                   </a>
-                </li>
+                </li> -->
               </ul>
             </li>
-            <!--./ iBank Acounts-->
 
-            <!--Finances-->
+            <!-- Finances -->
             <li class="nav-item has-treeview">
               <a href="#" class="nav-link">
-                <i class="nav-icon fas fas fa-rupee-sign"></i>
+                <i class="nav-icon fas fa-rupee-sign"></i>
                 <p>
                   Finances
                   <i class="fas fa-angle-left right"></i>
@@ -129,7 +125,6 @@
                     <p>Transfers</p>
                   </a>
                 </li>
-
                 <li class="nav-item">
                   <a href="pages_view_client_bank_acc.php" class="nav-link">
                     <i class="fas fa-money-bill-alt nav-icon"></i>
@@ -138,25 +133,22 @@
                 </li>
               </ul>
             </li>
-            <!-- ./Finances -->
 
+            <!-- Advanced Modules -->
             <li class="nav-header">Advanced Modules</li>
             <li class="nav-item">
               <a href="pages_transactions_engine.php" class="nav-link">
                 <i class="nav-icon fas fa-exchange-alt"></i>
-                <p>
-                  Transactions History
-                </p>
+                <p>Transactions History</p>
               </a>
             </li>
-            <!--./Transcactions Engine-->
 
-            <!--Financial Reporting-->
+            <!-- Financial Reporting -->
             <li class="nav-item has-treeview">
               <a href="#" class="nav-link">
-                <i class="nav-icon fas fas fa-rupee-sign"></i>
+                <i class="nav-icon fas fa-rupee-sign"></i>
                 <p>
-                  Finacial Reports
+                  Financial Reports
                   <i class="fas fa-angle-left right"></i>
                 </p>
               </a>
@@ -181,18 +173,15 @@
                 </li>
               </ul>
             </li>
-            <!-- ./ End financial Reporting-->
 
             <!-- Log Out -->
             <li class="nav-item">
               <a href="pages_logout.php" class="nav-link">
                 <i class="nav-icon fas fa-power-off"></i>
-                <p>
-                  Log Out
-                </p>
+                <p>Log Out</p>
               </a>
             </li>
-            <!-- ./Log Out -->
+
           </ul>
         </nav>
         <!-- /.sidebar-menu -->

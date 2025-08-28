@@ -27,7 +27,6 @@ if (isset($_POST['update_staff_account'])) {
             
             $profile_pic = $new_file_name;
 
-            // Update the staff info in database
             $query = "UPDATE iB_staff SET name=?, phone=?, email=?, sex=?, profile_pic=? WHERE staff_id=?";
             $stmt = $mysqli->prepare($query);
             $rc = $stmt->bind_param('sssssi', $name, $phone, $email, $sex, $profile_pic, $staff_id);
@@ -40,7 +39,6 @@ if (isset($_POST['update_staff_account'])) {
             }
         }
     } else {
-        // If no new profile picture, just update other details
         $query = "UPDATE iB_staff SET name=?, phone=?, email=?, sex=? WHERE staff_id=?";
         $stmt = $mysqli->prepare($query);
         $rc = $stmt->bind_param('ssssi', $name, $phone, $email, $sex, $staff_id);
@@ -76,6 +74,9 @@ if (isset($_POST['change_staff_password'])) {
 <html>
 <meta http-equiv="content-type" content="text/html;charset=utf-8" />
 <?php include("dist/_partials/head.php"); ?>
+
+<!-- ✅ Font Awesome for eye icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
 
 <body class="hold-transition sidebar-mini layout-fixed layout-navbar-fixed">
 <div class="wrapper">
@@ -161,17 +162,27 @@ if (isset($_POST['change_staff_password'])) {
 
                                     <div class="tab-pane" id="Change_Password">
                                         <form method="post" id="changePasswordForm">
-                                            <!-- <div class="form-group">
-                                                <label>Old Password</label>
-                                                <input type="password" name="old_password" class="form-control" required>
-                                            </div> -->
                                             <div class="form-group">
                                                 <label>New Password</label>
-                                                <input type="password" name="new_password" class="form-control" id="inputNewPassword" required>
+                                                <div class="input-group">
+                                                    <input type="password" name="new_password" class="form-control" id="inputNewPassword" required>
+                                                    <div class="input-group-append">
+                                                        <span class="input-group-text">
+                                                            <i class="fas fa-eye toggle-password" toggle="#inputNewPassword" style="cursor:pointer;"></i>
+                                                        </span>
+                                                    </div>
+                                                </div>
                                             </div>
                                             <div class="form-group">
                                                 <label>Confirm New Password</label>
-                                                <input type="password" name="confirm_password" class="form-control" id="inputConfirmPassword" required>
+                                                <div class="input-group">
+                                                    <input type="password" name="confirm_password" class="form-control" id="inputConfirmPassword" required>
+                                                    <div class="input-group-append">
+                                                        <span class="input-group-text">
+                                                            <i class="fas fa-eye toggle-password" toggle="#inputConfirmPassword" style="cursor:pointer;"></i>
+                                                        </span>
+                                                    </div>
+                                                </div>
                                                 <div id="passwordError" class="text-danger"></div>
                                             </div>
                                             <button type="submit" name="change_staff_password" class="btn btn-outline-success">Change Password</button>
@@ -195,7 +206,7 @@ if (isset($_POST['change_staff_password'])) {
 <script src="dist/js/adminlte.min.js"></script>
 
 <script>
-    // Phone number validation
+    // Phone validation
     document.getElementById('updateProfileForm').addEventListener('submit', function(event) {
         var phoneInput = document.getElementById('inputPhone');
         var phoneError = document.getElementById('phoneError');
@@ -208,7 +219,6 @@ if (isset($_POST['change_staff_password'])) {
             phoneError.textContent = "";
         }
 
-        // File type validation
         var profileInput = document.getElementById('profilePicInput');
         var fileError = document.getElementById('fileError');
         if(profileInput.value) {
@@ -233,6 +243,17 @@ if (isset($_POST['change_staff_password'])) {
             event.preventDefault();
         } else {
             passwordError.textContent = "";
+        }
+    });
+
+    // ✅ Toggle password visibility
+    $(document).on("click", ".toggle-password", function() {
+        $(this).toggleClass("fa-eye fa-eye-slash");
+        var input = $($(this).attr("toggle"));
+        if (input.attr("type") === "password") {
+            input.attr("type", "text");
+        } else {
+            input.attr("type", "password");
         }
     });
 </script>

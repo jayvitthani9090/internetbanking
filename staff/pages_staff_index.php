@@ -33,6 +33,9 @@ while ($auth = $res->fetch_object()) {
 <meta http-equiv="content-type" content="text/html;charset=utf-8" />
 <?php include("dist/_partials/head.php"); ?>
 
+<!-- ✅ FontAwesome for eye icon -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
 <body class="hold-transition login-page">
   <div class="login-box">
     <div class="login-logo">
@@ -59,14 +62,17 @@ while ($auth = $res->fetch_object()) {
               </div>
             </div>
           </div>
+
+          <!-- ✅ Password Field with Eye Icon -->
           <div class="input-group mb-3">
-            <input type="password" name="password" class="form-control" placeholder="Password">
+            <input type="password" name="password" id="password" class="form-control" placeholder="Password"> <!-- ✅ UPDATED CODE -->
             <div class="input-group-append">
               <div class="input-group-text">
-                <span class="fas fa-lock"></span>
+                <span id="togglePassword" class="fas fa-eye"></span> <!-- ✅ UPDATED CODE -->
               </div>
             </div>
           </div>
+
           <div class="row">
             <div class="col-8">
               <div class="icheck-primary">
@@ -91,18 +97,6 @@ while ($auth = $res->fetch_object()) {
         }
         ?>
 
-        <!-- /.social-auth-links -->
-
-        <!-- <p class="mb-1">
-            <a href="pages_reset_pwd.php">I forgot my password</a>
-          </p> -->
-        <!--
-          Uncomment this line to allow account creations for admins
-
-      <p class="mb-0">
-        <a href="pages_signup.php" class="text-center">Register a new membership</a>
-      </p>
-      -->
       </div>
       <!-- /.login-card-body -->
     </div>
@@ -116,8 +110,22 @@ while ($auth = $res->fetch_object()) {
   <!-- AdminLTE App -->
   <script src="dist/js/adminlte.min.js"></script>
 
-</body>
+  <!-- ✅ Show/Hide Password Script -->
+  <script>
+    const togglePassword = document.querySelector('#togglePassword');
+    const password = document.querySelector('#password');
 
+    togglePassword.addEventListener('click', function () {
+      // toggle input type
+      const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+      password.setAttribute('type', type);
+
+      // toggle the eye / eye-slash icon
+      this.classList.toggle('fa-eye-slash');
+    });
+  </script>
+
+</body>
 </html>
 <?php
 } ?>

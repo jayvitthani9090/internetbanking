@@ -5,16 +5,13 @@ include('conf/checklogin.php');
 check_login();
 $client_id = $_SESSION['client_id'];
 
-// Update client account
+// ================= Update client account =================
 if (isset($_POST['update_client_account'])) {
     $name = $_POST['name'];
     $phone = $_POST['phone'];
     $email = $_POST['email'];
 
-    // Validate phone number
     if(strlen($phone) === 10 && ctype_digit($phone)) {
-
-        // Handle profile picture
         $profile_pic = $_FILES["profile_pic"]["name"];
         $allowed_extensions = ['jpg','jpeg','png'];
 
@@ -31,33 +28,21 @@ if (isset($_POST['update_client_account'])) {
                 $stmt = $mysqli->prepare($query);
                 $stmt->bind_param('sssss', $name, $phone, $email, $profile_pic, $client_id);
                 $stmt->execute();
-
-                if ($stmt) {
-                    $success = "Client Account Updated Successfully";
-                } else {
-                    $err = "Please Try Again Later";
-                }
+                $success = "Client Account Updated Successfully";
             }
         } else {
-            // No new profile picture
             $query = "UPDATE iB_clients SET name=?, phone=?, email=? WHERE client_id=?";
             $stmt = $mysqli->prepare($query);
             $stmt->bind_param('ssss', $name, $phone, $email, $client_id);
             $stmt->execute();
-
-            if ($stmt) {
-                $success = "Client Account Updated Successfully";
-            } else {
-                $err = "Please Try Again Later";
-            }
+            $success = "Client Account Updated Successfully";
         }
-
     } else {
         $err = "Invalid phone number. Please enter a 10-digit phone number.";
     }
 }
 
-// Change password
+// ================= Change Password =================
 if (isset($_POST['change_client_password'])) {
     $password = sha1(md5($_POST['password']));
     if ($_POST['password'] !== $_POST['confirm_password']) {
@@ -67,12 +52,28 @@ if (isset($_POST['change_client_password'])) {
         $stmt = $mysqli->prepare($query);
         $stmt->bind_param('ss', $password, $client_id);
         $stmt->execute();
+        $success = "Client Password Updated";
+    }
+}
 
-        if ($stmt) {
-            $success = "Client Password Updated";
-        } else {
-            $err = "Please Try Again Later";
-        }
+// ================= Update KYC =================
+if (isset($_POST['update_kyc'])) {
+    $aadhaar = $_POST['aadhaar_number'];
+    $pan = $_POST['pan_number'];
+
+    // Aadhaar must be 12 digits
+    if(!preg_match('/^[0-9]{12}$/', $aadhaar)) {
+        $err = "Invalid Aadhaar Number. Must be 12 digits.";
+    }
+    // PAN must be 10 chars (e.g. ABCDE1234F)
+    elseif(!preg_match('/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/', $pan)) {
+        $err = "Invalid PAN Number. Format: ABCDE1234F";
+    } else {
+        $query = "UPDATE iB_clients SET aadhaar_number=?, pan_number=? WHERE client_id=?";
+        $stmt = $mysqli->prepare($query);
+        $stmt->bind_param('sss', $aadhaar, $pan, $client_id);
+        $stmt->execute();
+        $success = "KYC Details Updated Successfully";
     }
 }
 ?>
@@ -107,22 +108,27 @@ if (isset($_POST['change_client_password'])) {
         <section class="content">
             <div class="container-fluid">
                 <div class="row">
+                    <!-- Profile Picture -->
                     <div class="col-md-3">
                         <div class="card card-purple card-outline text-center">
                             <?php echo $profile_picture; ?>
                         </div>
                     </div>
 
+                    <!-- Tabs -->
                     <div class="col-md-9">
                         <div class="card">
                             <div class="card-header p-2">
                                 <ul class="nav nav-pills">
                                     <li class="nav-item"><a class="nav-link active" href="#update_Profile" data-toggle="tab">Update Profile</a></li>
                                     <li class="nav-item"><a class="nav-link" href="#Change_Password" data-toggle="tab">Change Password</a></li>
+                                    <!-- <li class="nav-item"><a class="nav-link" href="#Identity_Details" data-toggle="tab">KYC</a></li> -->
                                 </ul>
                             </div>
                             <div class="card-body">
                                 <div class="tab-content">
+                                    
+                                    <!-- Update Profile -->
                                     <div class="tab-pane active" id="update_Profile">
                                         <form method="post" enctype="multipart/form-data" id="updateProfileForm">
                                             <div class="form-group">
@@ -147,6 +153,7 @@ if (isset($_POST['change_client_password'])) {
                                         </form>
                                     </div>
 
+                                    <!-- Change Password -->
                                     <div class="tab-pane" id="Change_Password">
                                         <form method="post" id="changePasswordForm">
                                             <div class="form-group">
@@ -160,6 +167,23 @@ if (isset($_POST['change_client_password'])) {
                                             <button type="submit" name="change_client_password" class="btn btn-outline-success">Change Password</button>
                                         </form>
                                     </div>
+
+                                    <!-- Aadhaar & PAN (KYC) -->
+                                    <div class="tab-pane" id="Identity_Details">
+                                        <form method="post">
+                                            <div class="form-group">
+                                                <label>Aadhaar Number</label>
+                                                <input type="text" name="aadhaar_number" class="form-control" 
+                                                       value="<?php echo isset($row->aadhaar_number) ? $row->aadhaar_number : ''; ?>">
+                                            </div>
+                                            <div class="form-group">
+                                                <label>PAN Number</label>
+                                                <input type="text" name="pan_number" class="form-control" 
+                                                       value="<?php echo isset($row->pan_number) ? $row->pan_number : ''; ?>">
+                                            </div>
+                                            </form>
+                                    </div>
+
                                 </div>
                             </div>
                         </div>
@@ -178,6 +202,7 @@ if (isset($_POST['change_client_password'])) {
 <script src="dist/js/adminlte.min.js"></script>
 
 <script>
+// JS validation for Profile Update
 document.getElementById('updateProfileForm').addEventListener('submit', function(event) {
     var phoneInput = document.getElementById('inputPhone');
     var phoneError = document.getElementById('phoneError');

@@ -306,6 +306,7 @@ $stmt->close();
                           <th>Amount</th>
                           <th>Acc. Owner</th>
                           <th>Timestamp</th>
+                           <!-- <th>Action</th> -->
                         </tr>
                       </thead>
                       <tbody>
@@ -339,6 +340,12 @@ $stmt->close();
                             <td>$ <?php echo $row->transaction_amt; ?></td>
                             <td><?php echo $row->client_name; ?></td>
                             <td><?php echo date("d-M-Y h:m:s ", strtotime($transTstamp)); ?></td>
+                             <td>
+                          <!-- <a class="badge badge-danger" href="pages_transactions_engine.php?RollBack_Transaction=<?php echo $row->tr_id; ?>">
+                            <i class="fas fa-power-off"></i>
+                            Roll Back Transaction
+                          </a> -->
+
                           </tr>
 
                         <?php } ?>

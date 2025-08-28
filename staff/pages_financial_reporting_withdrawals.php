@@ -56,26 +56,22 @@ $staff_id = $_SESSION['staff_id'];
                       <th>#</th>
                       <th>Transaction Code</th>
                       <th>Account No.</th>
+                      <th>Account Type</th>
                       <th>Amount</th>
                       <th>Acc. Owner</th>
                       <th>Timestamp</th>
-
                     </tr>
                   </thead>
                   <tbody>
                     <?php
-                    //Get latest deposits transactions 
-                    $ret = "SELECT * FROM  iB_Transactions  WHERE tr_type = 'Withdrawal' ";
+                    //Get latest withdrawals transactions 
+                    $ret = "SELECT * FROM iB_Transactions WHERE tr_type = 'Withdrawal' ";
                     $stmt = $mysqli->prepare($ret);
-                    $stmt->execute(); //ok
+                    $stmt->execute();
                     $res = $stmt->get_result();
                     $cnt = 1;
                     while ($row = $res->fetch_object()) {
-                      /* Trim Transaction Timestamp to 
-                            *  User Uderstandable Formart  DD-MM-YYYY :
-                            */
                       $transTstamp = $row->created_at;
-                      //Perfom some lil magic here
                       if ($row->tr_type == 'Deposit') {
                         $alertClass = "<span class='badge badge-success'>$row->tr_type</span>";
                       } elseif ($row->tr_type == 'Withdrawal') {
@@ -87,15 +83,16 @@ $staff_id = $_SESSION['staff_id'];
 
                       <tr>
                         <td><?php echo $cnt; ?></td>
-                        <td><?php echo $row->tr_code; ?></a></td>
+                        <td><?php echo $row->tr_code; ?></td>
                         <td><?php echo $row->account_number; ?></td>
+                        <td><?php echo $row->acc_type; ?></td> <!-- ✅ New Account Type column -->
                         <td>Rs. <?php echo $row->transaction_amt; ?></td>
                         <td><?php echo $row->client_name; ?></td>
-                        <td><?php echo date("d-M-Y h:m:s ", strtotime($transTstamp)); ?></td>
+                        <td><?php echo date("d-M-Y h:i:s", strtotime($transTstamp)); ?></td>
                       </tr>
                     <?php $cnt = $cnt + 1;
                     } ?>
-                    </tfoot>
+                  </tbody>
                 </table>
               </div>
               <!-- /.card-body -->
@@ -112,9 +109,7 @@ $staff_id = $_SESSION['staff_id'];
     <?php include("dist/_partials/footer.php"); ?>
 
     <!-- Control Sidebar -->
-    <aside class="control-sidebar control-sidebar-dark">
-      <!-- Control sidebar content goes here -->
-    </aside>
+    <aside class="control-sidebar control-sidebar-dark"></aside>
     <!-- /.control-sidebar -->
   </div>
   <!-- ./wrapper -->
@@ -145,7 +140,6 @@ $staff_id = $_SESSION['staff_id'];
     });
   </script>
   <!-- Data Tables V2.01 -->
-  <!-- NOTE TO Use Copy CSV Excel PDF Print Options You Must Include These Files  -->
   <script src="plugins/datatable/button-ext/dataTables.buttons.min.js"></script>
   <script src="plugins/datatable/button-ext/jszip.min.js"></script>
   <script src="plugins/datatable/button-ext/buttons.html5.min.js"></script>

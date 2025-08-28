@@ -7,7 +7,6 @@ $admin_id = $_SESSION['admin_id'];
 
 // Register new account
 if (isset($_POST['create_staff_account'])) {
-    // Register Staff
     $name = $_POST['name'];
     $staff_number = $_POST['staff_number'];
     $phone = $_POST['phone'];
@@ -17,57 +16,51 @@ if (isset($_POST['create_staff_account'])) {
     $dob  = $_POST['dob'];
     $doj  = $_POST['doj'];
 
-    // Profile picture validation
     $profile_pic  = $_FILES["profile_pic"]["name"];
     $profile_ext = strtolower(pathinfo($profile_pic, PATHINFO_EXTENSION));
 
-    // Aadhaar card image validation
     $adharcard_img  = $_FILES["adharcard_img"]["name"];
     $adhar_ext = strtolower(pathinfo($adharcard_img, PATHINFO_EXTENSION));
 
     $allowed_ext = ['jpg', 'jpeg', 'png'];
 
-    // Calculate age from DOB
     $dobDate = new DateTime($dob);
-$dojDate = new DateTime($doj);
+    $dojDate = new DateTime($doj);
 
-if (!in_array($profile_ext, $allowed_ext)) {
-    $err = "Only JPG and PNG formats are allowed for profile picture.";
-} elseif (!in_array($adhar_ext, $allowed_ext)) {
-    $err = "Only JPG and PNG formats are allowed for Aadhaar card image.";
-} elseif (!preg_match("/^[a-zA-Z ]+$/", $name)) {
-    $err = "Staff name should contain only letters and spaces.";
-} elseif ($sex == "" || $sex == "Select Gender") {
-    $err = "Please select a gender.";
-} elseif ($dojDate < $dobDate) {
-    $err = "Date of joining cannot be before date of birth.";
-} elseif ($dobDate > new DateTime()) {
-    $err = "Date of birth cannot be in the future.";
-} elseif ($dojDate > new DateTime()) {
-    $err = "Date of joining cannot be in the future.";
-} else {
-    // Calculate age at the time of joining
-    $ageAtJoining = $dojDate->diff($dobDate)->y;
-    if ($ageAtJoining < 20) {
-        $err = "Staff must be at least 20 years old at the time of joining.";
+    if (!in_array($profile_ext, $allowed_ext)) {
+        $err = "Only JPG and PNG formats are allowed for profile picture.";
+    } elseif (!in_array($adhar_ext, $allowed_ext)) {
+        $err = "Only JPG and PNG formats are allowed for Aadhaar card image.";
+    } elseif (!preg_match("/^[a-zA-Z ]+$/", $name)) {
+        $err = "Staff name should contain only letters and spaces.";
+    } elseif ($sex == "" || $sex == "Select Gender") {
+        $err = "Please select a gender.";
+    } elseif ($dojDate < $dobDate) {
+        $err = "Date of joining cannot be before date of birth.";
+    } elseif ($dobDate > new DateTime()) {
+        $err = "Date of birth cannot be in the future.";
+    } elseif ($dojDate > new DateTime()) {
+        $err = "Date of joining cannot be in the future.";
     } else {
-        // Upload files
-        move_uploaded_file($_FILES["profile_pic"]["tmp_name"], "dist/img/" . $profile_pic);
-        move_uploaded_file($_FILES["adharcard_img"]["tmp_name"], "dist/img/" . $adharcard_img);
-
-        // Insert into DB
-        $query = "INSERT INTO iB_staff (name, staff_number, phone, email, password, sex, dob, doj, profile_pic, adharcard_img) VALUES (?,?,?,?,?,?,?,?,?,?)";
-        $stmt = $mysqli->prepare($query);
-        $rc = $stmt->bind_param('ssssssssss', $name, $staff_number, $phone, $email, $password, $sex, $dob, $doj, $profile_pic, $adharcard_img);
-        $stmt->execute();
-
-        if ($stmt) {
-            $success = "Staff Account Created";
+        $ageAtJoining = $dojDate->diff($dobDate)->y;
+        if ($ageAtJoining < 20) {
+            $err = "Staff must be at least 20 years old at the time of joining.";
         } else {
-            $err = "Please Try Again Or Try Later";
+            move_uploaded_file($_FILES["profile_pic"]["tmp_name"], "dist/img/" . $profile_pic);
+            move_uploaded_file($_FILES["adharcard_img"]["tmp_name"], "dist/img/" . $adharcard_img);
+
+            $query = "INSERT INTO iB_staff (name, staff_number, phone, email, password, sex, dob, doj, profile_pic, adharcard_img) VALUES (?,?,?,?,?,?,?,?,?,?)";
+            $stmt = $mysqli->prepare($query);
+            $rc = $stmt->bind_param('ssssssssss', $name, $staff_number, $phone, $email, $password, $sex, $dob, $doj, $profile_pic, $adharcard_img);
+            $stmt->execute();
+
+            if ($stmt) {
+                $success = "Staff Account Created";
+            } else {
+                $err = "Please Try Again Or Try Later";
+            }
         }
     }
-}
 }
 ?>
 <!DOCTYPE html>
@@ -136,8 +129,16 @@ if (!in_array($profile_ext, $allowed_ext)) {
                                         <div class="row">
                                             <div class=" col-md-6 form-group">
                                                 <label>Staff Phone Number</label>
-                                                <input type="text" name="phone" required pattern="[0-9]{10}" title="Please enter a 10-digit phone number" class="form-control" placeholder="Enter Staff phone number">
+                                                <input 
+                                                    type="text" 
+                                                    name="phone" 
+                                                    id="phone" 
+                                                    required 
+                                                    class="form-control" 
+                                                    placeholder="Enter Staff phone number">
+                                                <small id="phoneError" style="color:red;display:none;">Phone must be 10 digits</small>
                                             </div>
+
                                             <div class=" col-md-6 form-group">
                                                 <label>Staff Gender</label>
                                                 <select class="form-control" name="sex" required>
@@ -151,12 +152,34 @@ if (!in_array($profile_ext, $allowed_ext)) {
                                         <div class="row">
                                             <div class="col-md-6 form-group">
                                                 <label>Staff Email</label>
-                                                <input type="email" name="email" required class="form-control" placeholder="Enter email address">
+                                                <input 
+                                                    type="email" 
+                                                    name="email" 
+                                                    id="email" 
+                                                    required 
+                                                    class="form-control" 
+                                                    placeholder="Enter email address">
+                                                <small id="emailError" style="color:red;display:none;">Enter a valid email address</small>
                                             </div>
 
+                                            <!-- 🔥 PASSWORD FIELD WITH TOGGLE -->
                                             <div class="col-md-6 form-group">
                                                 <label>Staff Password</label>
-                                                <input type="password" name="password" required class="form-control" placeholder="Enter Staff Password">
+                                                <div class="input-group">
+                                                    <input 
+                                                        type="password" 
+                                                        name="password" 
+                                                        id="password" 
+                                                        required 
+                                                        class="form-control" 
+                                                        placeholder="Enter Staff Password">
+                                                    <div class="input-group-append">
+                                                        <span class="input-group-text" id="togglePassword" style="cursor:pointer;">
+                                                            <i class="fas fa-eye"></i>
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                                <small id="passwordError" style="color:red;display:none;">Password must be at least 6 characters</small>
                                             </div>
                                         </div>
 
@@ -225,6 +248,45 @@ if (!in_array($profile_ext, $allowed_ext)) {
     <script type="text/javascript">
         $(document).ready(function() {
             bsCustomFileInput.init();
+
+            // 🔥 LIVE VALIDATION SCRIPT
+            $("#phone").on("input", function() {
+                let phone = $(this).val();
+                if (!/^\d{10}$/.test(phone)) {
+                    $("#phoneError").show();
+                } else {
+                    $("#phoneError").hide();
+                }
+            });
+
+            $("#email").on("input", function() {
+                let email = $(this).val();
+                let regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!regex.test(email)) {
+                    $("#emailError").show();
+                } else {
+                    $("#emailError").hide();
+                }
+            });
+
+            $("#password").on("input", function() {
+                let pass = $(this).val();
+                if (pass.length < 6) {
+                    $("#passwordError").show();
+                } else {
+                    $("#passwordError").hide();
+                }
+            });
+
+            // 🔥 SHOW / HIDE PASSWORD TOGGLE
+            $("#togglePassword").on("click", function() {
+                let passField = $("#password");
+                let type = passField.attr("type") === "password" ? "text" : "password";
+                passField.attr("type", type);
+
+                // toggle icon
+                $(this).find("i").toggleClass("fa-eye fa-eye-slash");
+            });
         });
     </script>
 </body>
