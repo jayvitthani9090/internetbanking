@@ -5,64 +5,70 @@ include('conf/checklogin.php');
 check_login();
 $admin_id = $_SESSION['admin_id'];
 
-// Register new account
 if (isset($_POST['create_staff_account'])) {
     $name = $_POST['name'];
     $staff_number = $_POST['staff_number'];
     $phone = $_POST['phone'];
     $email = $_POST['email'];
     $password = sha1(md5($_POST['password']));
-    $sex  = $_POST['sex'];
-    $dob  = $_POST['dob'];
-    $doj  = $_POST['doj'];
+    $sex = $_POST['sex'];
+    $dob = $_POST['dob'];
+    $doj = $_POST['doj'];
 
-    $profile_pic  = $_FILES["profile_pic"]["name"];
+    $profile_pic = $_FILES["profile_pic"]["name"];
+    $adharcard_img = $_FILES["adharcard_img"]["name"];
+
     $profile_ext = strtolower(pathinfo($profile_pic, PATHINFO_EXTENSION));
-
-    $adharcard_img  = $_FILES["adharcard_img"]["name"];
     $adhar_ext = strtolower(pathinfo($adharcard_img, PATHINFO_EXTENSION));
-
     $allowed_ext = ['jpg', 'jpeg', 'png'];
 
     $dobDate = new DateTime($dob);
     $dojDate = new DateTime($doj);
+    $currentDate = new DateTime();
 
     if (!in_array($profile_ext, $allowed_ext)) {
-        $err = "Only JPG and PNG formats are allowed for profile picture.";
+        $err = "❌ Only JPG, JPEG, and PNG formats are allowed for the profile picture.";
     } elseif (!in_array($adhar_ext, $allowed_ext)) {
-        $err = "Only JPG and PNG formats are allowed for Aadhaar card image.";
+        $err = "❌ Only JPG, JPEG, and PNG formats are allowed for the Aadhaar card image.";
     } elseif (!preg_match("/^[a-zA-Z ]+$/", $name)) {
         $err = "Staff name should contain only letters and spaces.";
     } elseif ($sex == "" || $sex == "Select Gender") {
         $err = "Please select a gender.";
     } elseif ($dojDate < $dobDate) {
         $err = "Date of joining cannot be before date of birth.";
-    } elseif ($dobDate > new DateTime()) {
+    } elseif ($dobDate > $currentDate) {
         $err = "Date of birth cannot be in the future.";
-    } elseif ($dojDate > new DateTime()) {
+    } elseif (!preg_match("/^[0-9]{10}$/", $phone)) {
+    $err = "Phone number must be exactly 10 digits.";
+     }elseif ($dojDate > $currentDate) {
         $err = "Date of joining cannot be in the future.";
     } else {
         $ageAtJoining = $dojDate->diff($dobDate)->y;
         if ($ageAtJoining < 20) {
             $err = "Staff must be at least 20 years old at the time of joining.";
         } else {
-            move_uploaded_file($_FILES["profile_pic"]["tmp_name"], "dist/img/" . $profile_pic);
-            move_uploaded_file($_FILES["adharcard_img"]["tmp_name"], "dist/img/" . $adharcard_img);
+            $new_profile_pic_name = uniqid('profile_') . '.' . $profile_ext;
+            $new_adharcard_img_name = uniqid('adhar_') . '.' . $adhar_ext;
+
+            move_uploaded_file($_FILES["profile_pic"]["tmp_name"], "dist/img/" . $new_profile_pic_name);
+            move_uploaded_file($_FILES["adharcard_img"]["tmp_name"], "dist/img/" . $new_adharcard_img_name);
 
             $query = "INSERT INTO iB_staff (name, staff_number, phone, email, password, sex, dob, doj, profile_pic, adharcard_img) VALUES (?,?,?,?,?,?,?,?,?,?)";
             $stmt = $mysqli->prepare($query);
-            $rc = $stmt->bind_param('ssssssssss', $name, $staff_number, $phone, $email, $password, $sex, $dob, $doj, $profile_pic, $adharcard_img);
+            $stmt->bind_param('ssssssssss', $name, $staff_number, $phone, $email, $password, $sex, $dob, $doj, $new_profile_pic_name, $new_adharcard_img_name);
             $stmt->execute();
 
-            if ($stmt) {
-                $success = "Staff Account Created";
+            if ($stmt->affected_rows > 0) {
+                $success = "✅ Staff Account Created Successfully";
             } else {
-                $err = "Please Try Again Or Try Later";
+                $err = "❌ Please Try Again Or Try Later";
             }
         }
     }
 }
 ?>
+
+
 <!DOCTYPE html>
 <html>
 <meta http-equiv="content-type" content="text/html;charset=utf-8" />
@@ -130,14 +136,16 @@ if (isset($_POST['create_staff_account'])) {
                                             <div class=" col-md-6 form-group">
                                                 <label>Staff Phone Number</label>
                                                 <input 
-                                                    type="text" 
-                                                    name="phone" 
-                                                    id="phone" 
-                                                    required 
-                                                    class="form-control" 
-                                                    placeholder="Enter Staff phone number">
-                                                <small id="phoneError" style="color:red;display:none;">Phone must be 10 digits</small>
-                                            </div>
+    type="text" 
+    name="phone" 
+    id="phone" 
+    required 
+    maxlength="10"
+    pattern="\d{10}"
+    class="form-control" 
+    placeholder="Enter 10-digit phone number">
+<small id="phoneError" style="color:red;display:none;">Phone must be exactly 10 digits</small>
+</div>
 
                                             <div class=" col-md-6 form-group">
                                                 <label>Staff Gender</label>
@@ -162,7 +170,6 @@ if (isset($_POST['create_staff_account'])) {
                                                 <small id="emailError" style="color:red;display:none;">Enter a valid email address</small>
                                             </div>
 
-                                            <!-- 🔥 PASSWORD FIELD WITH TOGGLE -->
                                             <div class="col-md-6 form-group">
                                                 <label>Staff Password</label>
                                                 <div class="input-group">
@@ -198,13 +205,14 @@ if (isset($_POST['create_staff_account'])) {
                                             <label>Staff Profile Picture</label>
                                             <div class="input-group">
                                                 <div class="custom-file">
-                                                    <input 
-                                                        type="file" 
-                                                        name="profile_pic" 
-                                                        class="custom-file-input" 
-                                                        accept=".jpg, .jpeg, .png"
-                                                        required
-                                                    >
+                                                   <input 
+    type="file" 
+    name="profile_pic" 
+    id="profile_pic"
+    class="custom-file-input" 
+    accept=".jpg,.jpeg,.png" 
+    required
+>
                                                     <label class="custom-file-label">Choose file</label>
                                                 </div>
                                             </div>
@@ -215,12 +223,13 @@ if (isset($_POST['create_staff_account'])) {
                                             <div class="input-group">
                                                 <div class="custom-file">
                                                     <input 
-                                                        type="file" 
-                                                        name="adharcard_img" 
-                                                        class="custom-file-input" 
-                                                        accept=".jpg, .jpeg, .png"
-                                                        required
-                                                    >
+    type="file" 
+    name="adharcard_img" 
+    id="adharcard_img"
+    class="custom-file-input" 
+    accept=".jpg,.jpeg,.png" 
+    required
+>
                                                     <label class="custom-file-label">Choose file</label>
                                                 </div>
                                             </div>
@@ -233,6 +242,8 @@ if (isset($_POST['create_staff_account'])) {
                                 </form>
                             </div>
                         </div>
+                    </div>
+                </div>
             </section>
         </div>
 
@@ -241,53 +252,71 @@ if (isset($_POST['create_staff_account'])) {
     </div>
 
     <script src="plugins/jquery/jquery.min.js"></script>
-    <script src="plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
-    <script src="plugins/bs-custom-file-input/bs-custom-file-input.min.js"></script>
-    <script src="dist/js/adminlte.min.js"></script>
-    <script src="dist/js/demo.js"></script>
-    <script type="text/javascript">
-        $(document).ready(function() {
-            bsCustomFileInput.init();
+<script src="plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="plugins/bs-custom-file-input/bs-custom-file-input.min.js"></script>
+<script src="dist/js/adminlte.min.js"></script>
 
-            // 🔥 LIVE VALIDATION SCRIPT
-            $("#phone").on("input", function() {
-                let phone = $(this).val();
-                if (!/^\d{10}$/.test(phone)) {
-                    $("#phoneError").show();
-                } else {
-                    $("#phoneError").hide();
-                }
-            });
+<script type="text/javascript">
+$(document).ready(function () {
+    // initialize custom file input
+    bsCustomFileInput.init();
 
-            $("#email").on("input", function() {
-                let email = $(this).val();
-                let regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-                if (!regex.test(email)) {
-                    $("#emailError").show();
-                } else {
-                    $("#emailError").hide();
-                }
-            });
+    function validateFileInput(input, allowedExtensions, errorMsg) {
+        let fileName = input.value;
+        let ext = fileName.split('.').pop().toLowerCase();
+        if (!allowedExtensions.includes(ext)) {
+            alert(errorMsg);
+            input.value = "";
+            $(input).next('.custom-file-label').html("Choose file (JPG, JPEG, PNG)");
+        }
+    }
 
-            $("#password").on("input", function() {
-                let pass = $(this).val();
-                if (pass.length < 6) {
-                    $("#passwordError").show();
-                } else {
-                    $("#passwordError").hide();
-                }
-            });
+    $("#profile_pic").on("change", function () {
+        validateFileInput(this, ["jpg", "jpeg", "png"], "❌ Only JPG, JPEG, PNG allowed for Profile Picture.");
+    });
 
-            // 🔥 SHOW / HIDE PASSWORD TOGGLE
-            $("#togglePassword").on("click", function() {
-                let passField = $("#password");
-                let type = passField.attr("type") === "password" ? "text" : "password";
-                passField.attr("type", type);
+    $("#adharcard_img").on("change", function () {
+        validateFileInput(this, ["jpg", "jpeg", "png"], "❌ Only JPG, JPEG, PNG allowed for Aadhaar Card.");
+    });
+    $("#phone").on("input", function () {
+    let phone = $(this).val();
+    let regex = /^[0-9]{10}$/;
 
-                // toggle icon
-                $(this).find("i").toggleClass("fa-eye fa-eye-slash");
-            });
-        });
-    </script>
+    if (!regex.test(phone)) {
+        $("#phoneError").show();
+    } else {
+        $("#phoneError").hide();
+    }
+});
+
+    $("#email").on("input", function () {
+        let email = $(this).val();
+        let regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!regex.test(email)) {
+            $("#emailError").show();
+        } else {
+            $("#emailError").hide();
+        }
+    });
+
+    $("#password").on("input", function () {
+        let pass = $(this).val();
+        if (pass.length < 6) {
+            $("#passwordError").show();
+        } else {
+            $("#passwordError").hide();
+        }
+    });
+
+    // toggle password visibility
+    $("#togglePassword").on("click", function () {
+        let passField = $("#password");
+        let type = passField.attr("type") === "password" ? "text" : "password";
+        passField.attr("type", type);
+        $(this).find("i").toggleClass("fa-eye fa-eye-slash");
+    });
+});
+</script>
+
 </body>
 </html>

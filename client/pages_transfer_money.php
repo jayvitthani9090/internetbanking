@@ -23,10 +23,10 @@ if (isset($_POST['deposit'])) {
         $receiving_acc_name = $_POST['receiving_acc_name'];
         $receiving_acc_holder = $_POST['receiving_acc_holder'];
 
-        $notification_details = "$client_name Has Transferred Rs.$transaction_amt From Bank Account $account_number To Bank Account $receiving_acc_no";
-
+        // Transaction process
         $mysqli->autocommit(FALSE);
 
+        // Check balance
         $result = "SELECT SUM(transaction_amt) FROM iB_Transactions WHERE account_id=?";
         $stmt = $mysqli->prepare($result);
         $stmt->bind_param('i', $account_id);
@@ -38,28 +38,27 @@ if (isset($_POST['deposit'])) {
         if ($transaction_amt <= 0) {
             $err = "Invalid amount. Please enter an amount greater than zero.";
         } elseif ($transaction_amt > $amt) {
-            $err = "You Do Not Have Sufficient Funds In Your Account For Transfer. Your Current Account Balance Is Rs.$amt";
-        } elseif ($transaction_amt < 0) {
-            $err = "Invalid transfer amount. Please enter a positive amount.";
+            $err = "You Do Not Have Sufficient Funds In Your Account For Transfer. Your Current Balance Is Rs.$amt";
         } else {
-            $query = "INSERT INTO iB_Transactions (tr_code, account_id, acc_name, account_number, acc_type, tr_type, tr_status, client_id, client_name, transaction_amt, client_phone, receiving_acc_no, receiving_acc_name, receiving_acc_holder) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
-            $notification = "INSERT INTO iB_notifications (notification_details) VALUES (?)";
+            // Insert only in iB_Transactions (notification removed)
+            $query = "INSERT INTO iB_Transactions 
+            (tr_code, account_id, acc_name, account_number, acc_type, tr_type, tr_status, client_id, client_name, transaction_amt, client_phone, receiving_acc_no, receiving_acc_name, receiving_acc_holder) 
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
 
             $stmt = $mysqli->prepare($query);
-            $notification_stmt = $mysqli->prepare($notification);
+            $stmt->bind_param(
+                'ssssssssssssss',
+                $tr_code, $account_id, $acc_name, $account_number, $acc_type, 
+                $tr_type, $tr_status, $client_id, $client_name, $transaction_amt, 
+                $client_phone, $receiving_acc_no, $receiving_acc_name, $receiving_acc_holder
+            );
 
-            $stmt->bind_param('ssssssssssssss', $tr_code, $account_id, $acc_name, $account_number, $acc_type, $tr_type, $tr_status, $client_id, $client_name, $transaction_amt, $client_phone, $receiving_acc_no, $receiving_acc_name, $receiving_acc_holder);
-            $notification_stmt->bind_param('s', $notification_details);
-
-            $stmt->execute();
-            $notification_stmt->execute();
-
-            if ($stmt->affected_rows && $notification_stmt->affected_rows) {
+            if ($stmt->execute()) {
                 $mysqli->commit();
-                $success = "Money Transferred";
+                $success = "Money Transferred Successfully";
             } else {
                 $mysqli->rollback();
-                $err = "Please Try Again Or Try Later";
+                $err = "Transaction Failed. Please Try Again.";
             }
         }
 
@@ -69,6 +68,7 @@ if (isset($_POST['deposit'])) {
     }
 }
 ?>
+
 <!DOCTYPE html>
 <html>
 <head>
@@ -176,23 +176,22 @@ if (isset($_POST['deposit'])) {
                                         <div class="row">
                                                 <div class=" col-md-4 form-group">
                                                     <label for="exampleInputPassword1">Receiving Account Number</label>
-                                                    <select name="receiving_acc_no" onChange="getiBankAccs(this.value);" required class="form-control">
-                                                        <option>Select Receiving Account</option>
-                                                        <?php
-                                                        //fetch all iB_Accs
-                                                        $ret = "SELECT * FROM  iB_bankAccounts ";
-                                                        $stmt = $mysqli->prepare($ret);
-                                                        $stmt->execute(); //ok
-                                                        $res = $stmt->get_result();
-                                                        $cnt = 1;
-                                                        while ($row = $res->fetch_object()) {
+                                                   <select name="receiving_acc_no" onChange="getiBankAccs(this.value);" required class="form-control">
+    <option value="" disabled selected>Select Receiving Account</option>
+    <?php
+    //fetch all iB_Accs
+    $ret = "SELECT * FROM iB_bankAccounts";
+    $stmt = $mysqli->prepare($ret);
+    $stmt->execute();
+    $res = $stmt->get_result();
+    while ($acc = $res->fetch_object()) {
+    ?>
+        <option value="<?php echo $acc->account_number; ?>">
+            <?php echo $acc->account_number; ?>
+        </option>
+    <?php } ?>
+</select>
 
-                                                        ?>
-                                                            <option><?php echo $row->account_number; ?></option>
-
-                                                        <?php } ?>
-
-                                                    </select>
                                                 </div>
                                             <div class=" col-md-4 form-group">
                                                 <label for="exampleInputPassword1">Receiving Account Name</label>

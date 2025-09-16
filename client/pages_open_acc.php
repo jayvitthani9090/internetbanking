@@ -45,7 +45,7 @@ if (isset($_POST['open_account'])) {
     $adhar_image = uploadFile($adhar_image, ['image/jpeg', 'image/png']);
     $pancard_image = uploadFile($pancard_image, ['image/jpeg', 'image/png']);
     $gallery_image = uploadFile($gallery_image, ['image/jpeg', 'image/png']);
-    $other_image = uploadFile($other_image, ['image/jpeg', 'image/png', 'application/pdf']);
+    $other_image = uploadFile($other_image, ['image/jpeg', 'image/png']);
 
     if (!$adhar_image || !$pancard_image || !$gallery_image) {
         $err = "Please upload only JPG or PNG images for Aadhaar, PAN, and Gallery images.";
@@ -243,7 +243,7 @@ if (isset($_POST['open_account'])) {
                                         <!-- Address Proof -->
 <div class="col-md-6 form-group">
     <label>Address Proof (Light/Gas/Bill)</label>
-    <input type="file" name="other_image" id="other_image" accept="image/jpeg, image/png, application/pdf" class="form-control" multiple required onchange="validateFile(this)">
+    <input type="file" name="other_image" id="other_image" accept="image/jpeg, image/png" class="form-control" multiple required onchange="validateFile(this)">
     <!-- ✅ NEW ERROR MESSAGE -->
     <span id="other-error" style="color:red;font-size:13px;display:none;">Only JPG, PNG, or PDF files allowed.</span>
 </div>
@@ -317,7 +317,7 @@ if (isset($_POST['open_account'])) {
     if (!file) return; // no file selected
 
     let allowedImageTypes = ["image/jpeg", "image/png"];
-    let allowedOtherTypes = ["image/jpeg", "image/png", "application/pdf"];
+    let allowedOtherTypes = ["image/jpeg", "image/png"];
 
     let errorSpan = document.getElementById(input.id + "-error");
 

@@ -11,25 +11,18 @@ if (isset($_POST['withdrawal'])) {
     $acc_name = $_POST['acc_name'];
     $account_number = $_GET['account_number'];
     $acc_type = $_POST['acc_type'];
-    //$acc_amount  = $_POST['acc_amount'];
     $tr_type  = $_POST['tr_type'];
     $tr_status = $_POST['tr_status'];
     $client_id  = $_GET['client_id'];
     $client_name  = $_POST['client_name'];
-   
     $transaction_amt = $_POST['transaction_amt'];
     $client_phone = $_POST['client_phone'];
-    //$acc_new_amt = $_POST['acc_new_amt'];
-    //$notification_details = $_POST['notification_details'];
-    $notification_details = "$client_name Has Withdrawn Rs. $transaction_amt From Bank Account $account_number";
 
     /*
-    * The below code will handle the withdrawal process that is first it 
-      checks if the selected bank account has any amount and secondly, the money withdrawn should 
-      not be greater than the existing amount.
+    * Withdraw check: account balance >= withdraw amount
     */
-
-    $result = "SELECT SUM(transaction_amt) FROM  iB_Transactions  WHERE account_id=?";
+    $result = "SELECT SUM(CASE WHEN tr_type='Deposit' THEN transaction_amt ELSE -transaction_amt END) 
+               FROM iB_Transactions WHERE account_id=?";
     $stmt = $mysqli->prepare($result);
     $stmt->bind_param('i', $account_id);
     $stmt->execute();
@@ -37,27 +30,33 @@ if (isset($_POST['withdrawal'])) {
     $stmt->fetch();
     $stmt->close();
 
-
     if ($transaction_amt > $amt) {
-        $err = "You Do Not Have Sufficient Funds In Your Account. Your Existing Amount is Rs. $amt";
+        $err = "You Do Not Have Sufficient Funds. Current Balance: Rs. $amt";
     } else {
+        //Insert into transactions
+        $query = "INSERT INTO iB_Transactions 
+            (tr_code, account_id, acc_name, account_number, acc_type, tr_type, tr_status, client_id, client_name, transaction_amt, client_phone) 
+            VALUES (?,?,?,?,?,?,?,?,?,?,?)";
 
-
-        //Insert Captured information to a database table
-        $query = "INSERT INTO iB_Transactions (tr_code, account_id, acc_name, account_number, acc_type,  tr_type, tr_status, client_id, client_name, transaction_amt, client_phone) VALUES (?,?,?,?,?,?,?,?,?,?,?)";
-        $notification = "INSERT INTO  iB_notifications (notification_details) VALUES (?)";
         $stmt = $mysqli->prepare($query);
-        $notification_stmt = $mysqli->prepare($notification);
-        //bind parameters
-        $rc = $stmt->bind_param('sssssssssss', $tr_code, $account_id, $acc_name, $account_number, $acc_type, $tr_type, $tr_status, $client_id, $client_name, $transaction_amt, $client_phone);
-        $rc = $notification_stmt->bind_param('s', $notification_details);
-        $stmt->execute();
-        $notification_stmt->execute();
-        //declare a variable which will be passed to alert function
-        if ($stmt && $notification_stmt) {
-            $success = "Funds Withdrawn";
+        $stmt->bind_param(
+            'sssssssssss', 
+            $tr_code, 
+            $account_id, 
+            $acc_name, 
+            $account_number, 
+            $acc_type, 
+            $tr_type, 
+            $tr_status, 
+            $client_id, 
+            $client_name, 
+            $transaction_amt, 
+            $client_phone
+        );
+        if ($stmt->execute()) {
+            $success = "Funds Withdrawn Successfully";
         } else {
-            $err = "Please Try Again Or Try Later";
+            $err = "Please Try Again Later";
         }
     }
 }
@@ -70,26 +69,19 @@ if (isset($_POST['withdrawal'])) {
 </head>
 <body class="hold-transition sidebar-mini layout-fixed layout-navbar-fixed">
     <div class="wrapper">
-        <!-- Navbar -->
         <?php include("dist/_partials/nav.php"); ?>
-        <!-- /.navbar -->
-
-        <!-- Main Sidebar Container -->
         <?php include("dist/_partials/sidebar.php"); ?>
 
-        <!-- Content Wrapper. Contains page content -->
         <?php
         $account_id = $_GET['account_id'];
-        $ret = "SELECT * FROM  iB_bankAccounts WHERE account_id = ? ";
+        $ret = "SELECT * FROM iB_bankAccounts WHERE account_id = ? ";
         $stmt = $mysqli->prepare($ret);
         $stmt->bind_param('i', $account_id);
-        $stmt->execute(); //ok
+        $stmt->execute();
         $res = $stmt->get_result();
-        $cnt = 1;
         while ($row = $res->fetch_object()) {
         ?>
             <div class="content-wrapper">
-                <!-- Content Header (Page header) -->
                 <section class="content-header">
                     <div class="container-fluid">
                         <div class="row mb-2">
@@ -99,139 +91,98 @@ if (isset($_POST['withdrawal'])) {
                             <div class="col-sm-6">
                                 <ol class="breadcrumb float-sm-right">
                                     <li class="breadcrumb-item"><a href="pages_dashboard.php">Dashboard</a></li>
-                                    <li class="breadcrumb-item"><a href="pages_deposits">iBank Finances</a></li>
-                                    <li class="breadcrumb-item"><a href="pages_deposits">Withdrawal</a></li>
+                                    <li class="breadcrumb-item"><a href="pages_transactions.php">Transactions</a></li>
                                     <li class="breadcrumb-item active"><?php echo $row->acc_name; ?></li>
                                 </ol>
                             </div>
                         </div>
-                    </div><!-- /.container-fluid -->
+                    </div>
                 </section>
 
-                <!-- Main content -->
                 <section class="content">
                     <div class="container-fluid">
                         <div class="row">
-                            <!-- left column -->
                             <div class="col-md-12">
-                                <!-- general form elements -->
                                 <div class="card card-purple">
                                     <div class="card-header">
                                         <h3 class="card-title">Fill All Fields</h3>
                                     </div>
-                                    <!-- form start -->
                                     <form method="post" enctype="multipart/form-data" role="form">
                                         <div class="card-body">
-
-                                            <!-- Display error message -->
                                             <?php if (isset($err)) { ?>
-                                                <div class="alert alert-danger" role="alert">
-                                                    <?php echo $err; ?>
-                                                </div>
+                                                <div class="alert alert-danger"><?php echo $err; ?></div>
+                                            <?php } ?>
+                                            <?php if (isset($success)) { ?>
+                                                <div class="alert alert-success"><?php echo $success; ?></div>
                                             <?php } ?>
 
                                             <div class="row">
-                                                <div class=" col-md-4 form-group">
-                                                    <label for="exampleInputEmail1">Client Name</label>
-                                                    <input type="text" readonly name="client_name" value="<?php echo $row->client_name; ?>" required class="form-control" id="exampleInputEmail1">
+                                                <div class="col-md-4 form-group">
+                                                    <label>Client Name</label>
+                                                    <input type="text" readonly name="client_name" value="<?php echo $row->client_name; ?>" class="form-control">
                                                 </div>
-                                               
-                                                <div class=" col-md-8 form-group">
-                                                    <label for="exampleInputEmail1">Client Phone Number</label>
-                                                    <input type="text" readonly name="client_phone" value="<?php echo $row->client_phone; ?>" required class="form-control" id="exampleInputEmail1">
-                                                </div>
-                                            </div>
-
-                                            <div class="row">
-                                                <div class=" col-md-4 form-group">
-                                                    <label for="exampleInputEmail1">Account Name</label>
-                                                    <input type="text" readonly name="acc_name" value="<?php echo $row->acc_name; ?>" required class="form-control" id="exampleInputEmail1">
-                                                </div>
-                                                <div class=" col-md-4 form-group">
-                                                    <label for="exampleInputPassword1">Account Number</label>
-                                                    <input type="text" readonly value="<?php echo $row->account_number; ?>" name="account_number" required class="form-control" id="exampleInputEmail1">
-                                                </div>
-                                                <div class=" col-md-4 form-group">
-                                                    <label for="exampleInputEmail1">Account Type | Category</label>
-                                                    <input type="text" readonly name="acc_type" value="<?php echo $row->acc_type; ?>" required class="form-control" id="exampleInputEmail1">
+                                                <div class="col-md-8 form-group">
+                                                    <label>Client Phone</label>
+                                                    <input type="text" readonly name="client_phone" value="<?php echo $row->client_phone; ?>" class="form-control">
                                                 </div>
                                             </div>
 
                                             <div class="row">
-                                                <div class=" col-md-6 form-group">
-                                                    <label for="exampleInputEmail1">Transaction Code</label>
+                                                <div class="col-md-4 form-group">
+                                                    <label>Account Name</label>
+                                                    <input type="text" readonly name="acc_name" value="<?php echo $row->acc_name; ?>" class="form-control">
+                                                </div>
+                                                <div class="col-md-4 form-group">
+                                                    <label>Account Number</label>
+                                                    <input type="text" readonly name="account_number" value="<?php echo $row->account_number; ?>" class="form-control">
+                                                </div>
+                                                <div class="col-md-4 form-group">
+                                                    <label>Account Type</label>
+                                                    <input type="text" readonly name="acc_type" value="<?php echo $row->acc_type; ?>" class="form-control">
+                                                </div>
+                                            </div>
+
+                                            <div class="row">
+                                                <div class="col-md-6 form-group">
+                                                    <label>Transaction Code</label>
                                                     <?php
-                                                    //PHP function to generate random account number
                                                     $length = 20;
-                                                    $_transcode =  substr(str_shuffle('0123456789QWERgfdsazxcvbnTYUIOqwertyuioplkjhmPASDFGHJKLMNBVCXZ'), 1, $length);
+                                                    $_transcode = substr(str_shuffle('0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'), 1, $length);
                                                     ?>
-                                                    <input type="text" name="tr_code" readonly value="<?php echo $_transcode; ?>" required class="form-control" id="exampleInputEmail1">
+                                                    <input type="text" name="tr_code" readonly value="<?php echo $_transcode; ?>" class="form-control">
                                                 </div>
-
-                                                <div class=" col-md-6 form-group">
-                                                    <label for="exampleInputPassword1">Amount Withdraw(Rs.) </label>
-                                                    <input type="text" name="transaction_amt" required class="form-control" id="transaction_amt">
+                                                <div class="col-md-6 form-group">
+                                                    <label>Withdraw Amount (Rs.)</label>
+                                                    <input type="number" min="1" name="transaction_amt" required class="form-control" id="transaction_amt">
                                                 </div>
-                                                <div class=" col-md-4 form-group" style="display:none">
-                                                    <label for="exampleInputPassword1">Transaction Type</label>
-                                                    <input type="text" name="tr_type" value="Withdrawal" required class="form-control" id="exampleInputEmail1">
-                                                </div>
-                                                <div class=" col-md-4 form-group" style="display:none">
-                                                    <label for="exampleInputPassword1">Transaction Status</label>
-                                                    <input type="text" name="tr_status" value="Success " required class="form-control" id="exampleInputEmail1">
-                                                </div>
-
                                             </div>
 
+                                            <input type="hidden" name="tr_type" value="Withdrawal">
+                                            <input type="hidden" name="tr_status" value="Success">
                                         </div>
-                                        <!-- /.card-body -->
                                         <div class="card-footer">
                                             <button type="submit" name="withdrawal" class="btn btn-success">Withdraw Funds</button>
                                         </div>
                                     </form>
                                 </div>
-                                <!-- /.card -->
-                            </div><!-- /.container-fluid -->
+                            </div>
+                        </div>
+                    </div>
                 </section>
-                <!-- /.content -->
             </div>
         <?php } ?>
-        <!-- /.content-wrapper -->
+
         <?php include("dist/_partials/footer.php"); ?>
-
-        <!-- Control Sidebar -->
-        <aside class="control-sidebar control-sidebar-dark">
-            <!-- Control sidebar content goes here -->
-        </aside>
-        <!-- /.control-sidebar -->
     </div>
-    <!-- ./wrapper -->
 
-    <!-- jQuery -->
     <script src="plugins/jquery/jquery.min.js"></script>
-    <!-- Bootstrap 4 -->
     <script src="plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
-    <!-- bs-custom-file-input -->
     <script src="plugins/bs-custom-file-input/bs-custom-file-input.min.js"></script>
-    <!-- AdminLTE App -->
     <script src="dist/js/adminlte.min.js"></script>
-    <!-- AdminLTE for demo purposes -->
-    <script src="dist/js/demo.js"></script>
-    <script type="text/javascript">
-        document.addEventListener("DOMContentLoaded", function() {
-            document.querySelector("form").addEventListener("submit", function(event) {
-                var transaction_amt = document.getElementById("transaction_amt").value;
-                if (!isValidNumber(transaction_amt)) {
-                    alert("Please enter a valid positive number for Amount Withdraw.");
-                    event.preventDefault();
-                }
-            });
-            
-            function isValidNumber(value) {
-                return !isNaN(parseFloat(value)) && isFinite(value) && parseFloat(value) >= 0;
-            }
+    <script>
+        $(document).ready(function() {
+            bsCustomFileInput.init();
         });
     </script>
-    
 </body>
 </html>

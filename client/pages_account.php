@@ -155,18 +155,30 @@ if (isset($_POST['update_kyc'])) {
 
                                     <!-- Change Password -->
                                     <div class="tab-pane" id="Change_Password">
-                                        <form method="post" id="changePasswordForm">
-                                            <div class="form-group">
-                                                <label>New Password</label>
-                                                <input type="password" name="password" class="form-control" required>
-                                            </div>
-                                            <div class="form-group">
-                                                <label>Confirm New Password</label>
-                                                <input type="password" name="confirm_password" class="form-control" required>
-                                            </div>
-                                            <button type="submit" name="change_client_password" class="btn btn-outline-success">Change Password</button>
-                                        </form>
-                                    </div>
+    <form method="post" id="changePasswordForm">
+        <div class="form-group position-relative">
+            <label>New Password</label>
+            <div class="input-group">
+                <input type="password" name="password" id="password" class="form-control" required>
+                <span class="input-group-text" onclick="togglePassword('password', this)" style="cursor:pointer;">
+                    <i class="fa fa-eye"></i>
+                </span>
+            </div>
+        </div>
+
+        <div class="form-group position-relative">
+            <label>Confirm New Password</label>
+            <div class="input-group">
+                <input type="password" name="confirm_password" id="confirm_password" class="form-control" required>
+                <span class="input-group-text" onclick="togglePassword('confirm_password', this)" style="cursor:pointer;">
+                    <i class="fa fa-eye"></i>
+                </span>
+            </div>
+        </div>
+
+        <button type="submit" name="change_client_password" class="btn btn-outline-success">Change Password</button>
+    </form>
+</div>
 
                                     <!-- Aadhaar & PAN (KYC) -->
                                     <div class="tab-pane" id="Identity_Details">
@@ -200,6 +212,7 @@ if (isset($_POST['update_kyc'])) {
 <script src="plugins/jquery/jquery.min.js"></script>
 <script src="plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
 <script src="dist/js/adminlte.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
 <script>
 // JS validation for Profile Update
@@ -225,6 +238,21 @@ document.getElementById('updateProfileForm').addEventListener('submit', function
         }
     }
 });
+
+function togglePassword(inputId, el) {
+    const input = document.getElementById(inputId);
+    const icon = el.querySelector("i");
+
+    if (input.type === "password") {
+        input.type = "text";
+        icon.classList.remove("fa-eye");
+        icon.classList.add("fa-eye-slash");
+    } else {
+        input.type = "password";
+        icon.classList.remove("fa-eye-slash");
+        icon.classList.add("fa-eye");
+    }
+}
 </script>
 </body>
 </html>

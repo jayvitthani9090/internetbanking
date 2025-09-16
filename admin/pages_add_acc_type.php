@@ -1,5 +1,4 @@
 <?php
-
 session_start();
 include('conf/config.php');
 include('conf/checklogin.php');
@@ -13,38 +12,37 @@ if (isset($_POST['create_acc_type'])) {
     $rate = $_POST['rate'];
     $code = $_POST['code'];
 
-    // Check if account category name already exists
-    $check_query = "SELECT * FROM iB_Acc_types WHERE name = ?";
-    $stmt_check = $mysqli->prepare($check_query);
-    $stmt_check->bind_param('s', $name);
-    $stmt_check->execute();
-    $result = $stmt_check->get_result();
-    
-
-if ($result->num_rows > 0) {
-    // Category name already exists
-    $err = "Account Category Name already exists. Please choose another name.";
-} else {
-    // Insert Captured information to the database table
-    $query = "INSERT INTO iB_Acc_types (name, description, rate, code) VALUES (?,?,?,?)";
-$stmt = $mysqli->prepare($query);
-$rc = $stmt->bind_param('ssss', $name, $description, $rate, $code);
-$stmt->execute();
-    
-
-    // Declare a variable which will be passed to alert function
-    if ($stmt) {
-        $success = "Account Category Created Successfully";
+    // Backend validation for Rate (only percentage allowed 0–100)
+    if (!preg_match('/^(100(\.0{1,2})?|[0-9]{1,2}(\.[0-9]{1,2})?)$/', $rate)) {
+        $err = "Please enter a valid percentage between 0 - 100.";
     } else {
-        $err = "Please Try Again Or Try Later";
+        // Check if account category name already exists
+        $check_query = "SELECT * FROM iB_Acc_types WHERE name = ?";
+        $stmt_check = $mysqli->prepare($check_query);
+        $stmt_check->bind_param('s', $name);
+        $stmt_check->execute();
+        $result = $stmt_check->get_result();
+
+        if ($result->num_rows > 0) {
+            // Category name already exists
+            $err = "Account Category Name already exists. Please choose another name.";
+        } else {
+            // Insert Captured information to the database table
+            $query = "INSERT INTO iB_Acc_types (name, description, rate, code) VALUES (?,?,?,?)";
+            $stmt = $mysqli->prepare($query);
+            $rc = $stmt->bind_param('ssss', $name, $description, $rate, $code);
+            $stmt->execute();
+
+            if ($stmt) {
+                $success = "Account Category Created Successfully";
+            } else {
+                $err = "Please Try Again Or Try Later";
+            }
+        }
     }
-}
 }
 ?>
 
-
-
-<!-- Log on to codeastro.com for more projects! -->
 <!DOCTYPE html>
 <html>
 <meta http-equiv="content-type" content="text/html;charset=utf-8" />
@@ -61,7 +59,6 @@ $stmt->execute();
 
         <!-- Content Wrapper. Contains page content -->
         <div class="content-wrapper">
-            <!-- Content Header (Page header) -->
             <section class="content-header">
                 <div class="container-fluid">
                     <div class="row mb-2">
@@ -76,14 +73,13 @@ $stmt->execute();
                             </ol>
                         </div>
                     </div>
-                </div><!-- /.container-fluid -->
+                </div>
             </section>
 
             <!-- Main content -->
             <section class="content">
                 <div class="container-fluid">
                     <div class="row">
-                        <!-- left column -->
                         <div class="col-md-12">
                             <!-- general form elements -->
                             <div class="card card-purple">
@@ -95,28 +91,30 @@ $stmt->execute();
                                     <div class="card-body">
                                         <div class="row">
                                             <div class=" col-md-4 form-group">
-                                                <label for="exampleInputEmail1">Account Category Name</label>
-                                                <input type="text" name="name" required class="form-control" id="exampleInputEmail1">
+                                                <label>Account Category Name</label>
+                                                <input type="text" name="name" required class="form-control">
                                             </div>
                                             <div class=" col-md-4 form-group">
-                                                <label for="exampleInputEmail1">Account Category Rates % Per Year </label>
-                                                <input type="text" name="rate" required class="form-control" id="exampleInputEmail1">
+                                                <label>Account Category Rates % Per Year</label>
+                                                <input type="text" name="rate" required class="form-control" 
+                                                       inputmode="decimal"
+                                                       pattern="^(100(\.0{1,2})?|[0-9]{1,2}(\.[0-9]{1,2})?)$"
+                                                       title="Enter percentage between 0 - 100 (e.g., 5, 7.5, 99.99)">
                                             </div>
                                             <div class=" col-md-4 form-group">
-                                                <label for="exampleInputPassword1">Account Category Code</label>
+                                                <label>Account Category Code</label>
                                                 <?php
-                                                //PHP function to generate random passenger number
                                                 $length = 5;
-                                                $_Number =  substr(str_shuffle('0123456789QWERTYUIOPLKJHGFDSAZXCVBNM'), 1, $length);
+                                                $_Number = substr(str_shuffle('0123456789QWERTYUIOPLKJHGFDSAZXCVBNM'), 1, $length);
                                                 ?>
-                                                <input type="text" readonly name="code" value="ACC-CAT-<?php echo $_Number; ?>" class="form-control" id="exampleInputPassword1">
+                                                <input type="text" readonly name="code" value="ACC-CAT-<?php echo $_Number; ?>" class="form-control">
                                             </div>
                                         </div>
 
                                         <div class="row">
                                             <div class=" col-md-12 form-group">
-                                                <label for="exampleInputEmail1">Account Category Decription</label>
-                                                <textarea type="text" name="description" required class="form-control" id="desc"></textarea>
+                                                <label>Account Category Description</label>
+                                                <textarea name="description" required class="form-control" id="desc"></textarea>
                                             </div>
                                         </div>
                                     </div>
@@ -126,43 +124,36 @@ $stmt->execute();
                                     </div>
                                 </form>
                             </div>
-                            <!-- /.card -->
-                        </div><!-- /.container-fluid -->
+                        </div>
             </section>
-            <!-- /.content -->
         </div>
-        <!-- /.content-wrapper -->
         <?php include("dist/_partials/footer.php"); ?>
-
-        <!-- Control Sidebar -->
-        <aside class="control-sidebar control-sidebar-dark">
-            <!-- Control sidebar content goes here -->
-        </aside>
-        <!-- /.control-sidebar -->
     </div>
-    <!-- ./wrapper -->
 
     <!-- jQuery -->
     <script src="plugins/jquery/jquery.min.js"></script>
-    <!-- Bootstrap 4 -->
     <script src="plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
-    <!-- bs-custom-file-input -->
     <script src="plugins/bs-custom-file-input/bs-custom-file-input.min.js"></script>
-    <!-- AdminLTE App -->
     <script src="dist/js/adminlte.min.js"></script>
-    <!-- AdminLTE for demo purposes -->
     <script src="dist/js/demo.js"></script>
-    <script type="text/javascript">
+    <script>
         $(document).ready(function() {
             bsCustomFileInput.init();
         });
+
+        // Real-time check for percentage input
+        document.querySelector("input[name='rate']").addEventListener("input", function(e) {
+            this.value = this.value.replace(/[^0-9.]/g, ''); // remove everything except numbers & dot
+            if (parseFloat(this.value) > 100) {
+                this.value = "100";
+            }
+        });
     </script>
+
     <!--Load CK EDITOR Javascript-->
     <script src="//cdn.ckeditor.com/4.6.2/basic/ckeditor.js"></script>
-    <script type="text/javascript">
-        CKEDITOR.replace('desc')
-    </script>
+    <script>
+        CKEDITOR.replace('desc');
     </script>
 </body>
-
 </html>

@@ -14,33 +14,31 @@ if (isset($_POST['transaction'])) {
     $tr_status = $_POST['tr_status'];
     $client_id = $_GET['client_id'];
     $client_name = $_POST['client_name'];
-   
     $transaction_amt = $_POST['transaction_amt'];
     $client_phone = $_POST['client_phone'];
 
-    // Notification
-    $notification_details = "$client_name has ";
-
-    if ($tr_type == 'Deposit') {
-        $notification_details .= "deposited Rs.$transaction_amt into bank account $account_number";
-    } elseif ($tr_type == 'Withdrawal') {
-        $notification_details .= "withdrawn Rs.$transaction_amt from bank account $account_number";
-    }
-
     // Insert transaction details into the database
-    $query = "INSERT INTO iB_Transactions (tr_code, account_id, acc_name, account_number, acc_type, tr_type, tr_status, client_id, client_name, transaction_amt, client_phone) VALUES (?,?,?,?,?,?,?,?,?,?,?)";
-    $notification_query = "INSERT INTO iB_notifications (notification_details) VALUES (?)";
+    $query = "INSERT INTO iB_Transactions 
+        (tr_code, account_id, acc_name, account_number, acc_type, tr_type, tr_status, client_id, client_name, transaction_amt, client_phone) 
+        VALUES (?,?,?,?,?,?,?,?,?,?,?)";
 
     $stmt = $mysqli->prepare($query);
-    $notification_stmt = $mysqli->prepare($notification_query);
+    $stmt->bind_param(
+        'sssssssssss', 
+        $tr_code, 
+        $account_id, 
+        $acc_name, 
+        $account_number, 
+        $acc_type, 
+        $tr_type, 
+        $tr_status, 
+        $client_id, 
+        $client_name, 
+        $transaction_amt, 
+        $client_phone
+    );
 
-    $notification_stmt->bind_param('s', $notification_details);
-    $stmt->bind_param('sssssssssss', $tr_code, $account_id, $acc_name, $account_number, $acc_type, $tr_type, $tr_status, $client_id, $client_name, $transaction_amt, $client_phone);
-
-    $stmt->execute();
-    $notification_stmt->execute();
-
-    if ($stmt && $notification_stmt) {
+    if ($stmt->execute()) {
         $success = "Transaction successful";
     } else {
         $err = "Please try again later";
@@ -96,35 +94,38 @@ if (isset($_POST['transaction'])) {
                                             <?php if (isset($err)) { ?>
                                                 <div class="alert alert-danger"><?php echo $err; ?></div>
                                             <?php } ?>
+                                            <?php if (isset($success)) { ?>
+                                                <div class="alert alert-success"><?php echo $success; ?></div>
+                                            <?php } ?>
 
                                             <div class="row">
                                                 <div class="col-md-4 form-group">
-                                                    <label for="exampleInputEmail1">Client Name</label>
+                                                    <label>Client Name</label>
                                                     <input type="text" readonly name="client_name" value="<?php echo $row->client_name; ?>" required class="form-control">
                                                 </div>
                                                 
                                                 <div class="col-md-8 form-group">
-                                                    <label for="exampleInputEmail1">Client Phone Number</label>
+                                                    <label>Client Phone Number</label>
                                                     <input type="text" readonly name="client_phone" value="<?php echo $row->client_phone; ?>" required class="form-control">
                                                 </div>
                                             </div>
                                             <div class="row">
                                                 <div class="col-md-4 form-group">
-                                                    <label for="exampleInputEmail1">Account Name</label>
+                                                    <label>Account Name</label>
                                                     <input type="text" readonly name="acc_name" value="<?php echo $row->acc_name; ?>" required class="form-control">
                                                 </div>
                                                 <div class="col-md-4 form-group">
-                                                    <label for="exampleInputPassword1">Account Number</label>
+                                                    <label>Account Number</label>
                                                     <input type="text" readonly value="<?php echo $row->account_number; ?>" name="account_number" required class="form-control">
                                                 </div>
                                                 <div class="col-md-4 form-group">
-                                                    <label for="exampleInputEmail1">Account Type | Category</label>
+                                                    <label>Account Type | Category</label>
                                                     <input type="text" readonly name="acc_type" value="<?php echo $row->acc_type; ?>" required class="form-control">
                                                 </div>
                                             </div>
                                             <div class="row">
                                                 <div class="col-md-6 form-group">
-                                                    <label for="exampleInputEmail1">Transaction Code</label>
+                                                    <label>Transaction Code</label>
                                                     <?php
                                                     $length = 20;
                                                     $_transcode =  substr(str_shuffle('0123456789QWERgfdsazxcvbnTYUIOqwertyuioplkjhmPASDFGHJKLMNBVCXZ'), 1, $length);
@@ -132,10 +133,9 @@ if (isset($_POST['transaction'])) {
                                                     <input type="text" name="tr_code" readonly value="<?php echo $_transcode; ?>" required class="form-control">
                                                 </div>
                                                 <div class="col-md-6 form-group">
-                                                    <label for="exampleInputPassword1">Transaction Amount(Rs.)</label>
-                                                    <input type="number" min="0"  name="transaction_amt" required class="form-control">
+                                                    <label>Transaction Amount (Rs.)</label>
+                                                    <input type="number" min="0" name="transaction_amt" required class="form-control">
                                                 </div>
-
                                             </div>
                                             <input type="hidden" name="tr_type" value="Deposit">
                                             <input type="hidden" name="tr_status" value="Success">
@@ -152,8 +152,7 @@ if (isset($_POST['transaction'])) {
             </div>
         <?php } ?>
         <?php include("dist/_partials/footer.php"); ?>
-        <aside class="control-sidebar control-sidebar-dark">
-        </aside>
+        <aside class="control-sidebar control-sidebar-dark"></aside>
     </div>
     <script src="plugins/jquery/jquery.min.js"></script>
     <script src="plugins/bootstrap/js/bootstrap.bundle.min.js"></script>

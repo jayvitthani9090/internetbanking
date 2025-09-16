@@ -188,7 +188,7 @@ if (isset($_POST['change_staff_password'])) {
                                                         <div class="col-sm-10">
                                                             <select readonly class="form-control" name="sex">
                                                                 <option>Male</option>
-                                                                <option>Female</option>
+                                                                <!-- <option>Female</option> -->
                                                             </select>
                                                         </div>
                                                     </div>
